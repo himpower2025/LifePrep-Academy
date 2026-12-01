@@ -44,9 +44,9 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenTyping,
 }) => {
   return (
-    <div className="space-y-16 sm:space-y-24 pb-12">
+    <div className="space-y-12 sm:space-y-20 lg:space-y-24 pb-12">
       {/* Hero Banner Section */}
-      <section className="relative min-h-[580px] lg:min-h-[640px] bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 text-white overflow-hidden flex items-center">
+      <section className="relative min-h-[480px] sm:min-h-[560px] lg:min-h-[640px] bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 text-white overflow-hidden flex items-center">
         {/* Background Image with Gradient Overlay */}
         <div className="absolute inset-0 z-0">
           <img
@@ -58,50 +58,50 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="absolute inset-0 bg-gradient-to-r from-blue-950 via-blue-900/90 to-blue-950/60" />
         </div>
 
-        <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-24 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Content Column */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
               {/* Highlight Badge */}
-              <div className="inline-flex items-center space-x-2 bg-amber-400/20 text-amber-300 border border-amber-400/40 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-sm">
-                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+              <div className="inline-flex items-center space-x-2 bg-amber-400/20 text-amber-300 border border-amber-400/40 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-sm">
+                <Sparkles className="w-4 h-4 text-amber-300 animate-pulse shrink-0" />
                 <span>Empowering Minds • Shaping Futures</span>
               </div>
 
               {/* Display Headline */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif leading-tight tracking-tight text-white">
-                "Preparing Pupils <br />
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold font-serif leading-tight tracking-tight text-white text-balance">
+                "Preparing Pupils <br className="hidden sm:inline" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400">
                   for Life."
                 </span>
               </h1>
 
               {/* Subheading */}
-              <p className="text-base sm:text-lg text-blue-50 leading-relaxed max-w-2xl font-normal">
+              <p className="text-sm sm:text-lg text-blue-50 leading-relaxed max-w-2xl font-normal">
                 Life Preparatory Academy in Lalitpur provides progressive, value-based education from Early Childhood Development (Nursery to UKG) through Grade 10, empowering children to become active problem solvers and compassionate future leaders.
               </p>
 
               {/* Feature Badges */}
-              <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-blue-50 pt-1">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-semibold text-blue-50 pt-1">
                 <div className="flex items-center space-x-1.5 bg-blue-900/80 px-3 py-1.5 rounded-lg border border-blue-600/70">
-                  <ShieldCheck className="w-4 h-4 text-amber-400" />
+                  <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>Govt. Approved School</span>
                 </div>
                 <div className="flex items-center space-x-1.5 bg-blue-900/80 px-3 py-1.5 rounded-lg border border-blue-600/70">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>Nursery to Grade 10</span>
                 </div>
                 <div className="flex items-center space-x-1.5 bg-blue-900/80 px-3 py-1.5 rounded-lg border border-blue-600/70">
-                  <Compass className="w-4 h-4 text-amber-400" />
+                  <Compass className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>Constructivist Pedagogy</span>
                 </div>
               </div>
 
               {/* CTAs */}
-              <div className="flex flex-wrap items-center gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3">
                 <button
                   onClick={onOpenAdmissions}
-                  className="px-6 py-3.5 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-xl transition-all duration-200 active:scale-95 flex items-center space-x-2"
+                  className="min-h-[48px] px-6 py-3.5 bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-xl transition-all duration-200 active:scale-95 flex items-center justify-center space-x-2"
                 >
                   <span>Inquire for Admissions</span>
                   <ArrowRight className="w-4 h-4 text-slate-950" />
@@ -109,7 +109,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 <button
                   onClick={() => onNavigatePage('about', 'principal')}
-                  className="px-6 py-3.5 bg-blue-900/80 hover:bg-blue-800/90 text-white font-bold text-xs sm:text-sm border border-blue-700/80 rounded-xl transition-colors backdrop-blur-sm"
+                  className="min-h-[48px] px-6 py-3.5 bg-blue-900/80 hover:bg-blue-800/90 text-white font-bold text-sm border border-blue-700/80 rounded-xl transition-colors backdrop-blur-sm flex items-center justify-center"
                 >
                   Explore School Vision
                 </button>
@@ -170,10 +170,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Quick Stats Ribbon */}
       <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white p-6 rounded-2xl shadow-lg border border-slate-200">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 bg-white p-4 sm:p-6 rounded-2xl shadow-lg border border-slate-200">
           {SCHOOL_INFO.quickStats.map((stat, idx) => (
-            <div key={idx} className="text-center p-3 border-r last:border-r-0 border-slate-100">
-              <p className="text-2xl sm:text-3xl font-extrabold text-blue-900 font-serif">{stat.value}</p>
+            <div
+              key={idx}
+              className="text-center p-3 sm:p-4 rounded-xl md:rounded-none bg-slate-50/70 md:bg-transparent md:border-r md:last:border-r-0 border-slate-100"
+            >
+              <p className="text-xl sm:text-3xl font-extrabold text-blue-900 font-serif">{stat.value}</p>
               <p className="text-xs font-bold text-slate-800 mt-1">{stat.label}</p>
               <p className="text-[11px] text-slate-500 mt-0.5">{stat.subtext}</p>
             </div>
@@ -183,13 +186,13 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* Principal Welcome Teaser Section */}
       <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-10 border border-slate-200 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-4">
             <div className="relative rounded-2xl overflow-hidden shadow-lg border border-slate-200">
               <img
                 src={HEAD_OF_SCHOOL_MESSAGE.image}
                 alt={HEAD_OF_SCHOOL_MESSAGE.name}
-                className="w-full h-[320px] object-cover object-top"
+                className="w-full h-64 sm:h-80 lg:h-[320px] object-cover object-top"
                 referrerPolicy="no-referrer"
                 onError={(e) => {
                   const target = e.currentTarget;
@@ -208,28 +211,28 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div className="lg:col-span-8 space-y-4">
-            <span className="text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+            <span className="inline-block text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
               Principal's Welcome
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-slate-900">
+            <h2 className="text-xl sm:text-3xl font-bold font-serif text-slate-900 leading-snug">
               "Education is about empowering every child to become an active problem solver."
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-4">
+            <p className="text-sm text-slate-600 leading-relaxed line-clamp-4">
               Welcome to Life Preparatory Academy in Lalitpur. Founded in 2022, our school's motto is "Preparing Pupils for Life." We view learning as an active, constructivist journey where teachers act as caring facilitators.
             </p>
 
-            <div className="pt-2 flex flex-wrap gap-3">
+            <div className="pt-2 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => onNavigatePage('about', 'principal')}
-                className="px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center space-x-1.5"
+                className="min-h-[44px] px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center space-x-1.5"
               >
                 <span>Read Principal's Full Message</span>
-                <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
+                <ArrowRight className="w-4 h-4 text-amber-400" />
               </button>
 
               <button
                 onClick={() => onNavigatePage('about', 'philosophy')}
-                className="px-5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs rounded-xl border border-blue-200 transition-colors"
+                className="min-h-[44px] px-5 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm rounded-xl border border-blue-200 transition-colors flex items-center justify-center"
               >
                 Our Constructivist Philosophy
               </button>
@@ -240,11 +243,11 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* 4 Educational Pillars Teaser */}
       <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
-          <span className="text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-8 sm:mb-10">
+          <span className="inline-block text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
             Why Choose LPA
           </span>
-          <h2 className="text-3xl font-extrabold font-serif text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">
             Our Core Educational Pillars
           </h2>
           <p className="text-sm text-slate-600">
@@ -252,12 +255,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {EDUCATIONAL_PILLARS.map((pillar) => (
-            <div
+            <button
               key={pillar.id}
+              type="button"
               onClick={() => onNavigatePage('about', 'philosophy')}
-              className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer group space-y-3 flex flex-col justify-between"
+              className="text-left bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer group space-y-3 flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="w-10 h-10 bg-blue-50 text-blue-900 rounded-xl flex items-center justify-center font-bold group-hover:bg-blue-900 group-hover:text-amber-300 transition-colors">
@@ -266,7 +270,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h3 className="text-base font-bold font-serif text-slate-900 group-hover:text-blue-900 transition-colors">
                   {pillar.title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
                   {pillar.description}
                 </p>
               </div>
@@ -275,29 +279,29 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span>Learn more</span>
                 <ArrowRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       </section>
 
       {/* Academic Divisions Teaser */}
-      <section className="bg-slate-100/80 py-12 border-y border-slate-200">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className="bg-slate-100/80 py-10 sm:py-12 border-y border-slate-200">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-100 px-3 py-1 rounded-full border border-blue-200">
+              <span className="inline-block text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-100 px-3 py-1 rounded-full border border-blue-200">
                 Academic Divisions
               </span>
-              <h2 className="text-3xl font-extrabold font-serif text-slate-900 mt-2">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 mt-2">
                 Nursery to Grade 10 Curricula
               </h2>
             </div>
             <button
               onClick={() => onNavigatePage('academics')}
-              className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-amber-300 font-bold text-xs rounded-xl transition-colors flex items-center space-x-1 self-start sm:self-auto"
+              className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 bg-blue-900 hover:bg-blue-800 text-amber-300 font-bold text-xs sm:text-sm rounded-xl transition-colors flex items-center justify-center space-x-1.5"
             >
               <span>Explore All Academics</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -320,12 +324,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
 
-                <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
                   <div className="space-y-2">
                     <h3 className="text-lg font-bold font-serif text-slate-900 group-hover:text-blue-900 transition-colors">
                       {division.title}
                     </h3>
-                    <p className="text-xs text-slate-600 line-clamp-3">
+                    <p className="text-xs sm:text-sm text-slate-600 line-clamp-3">
                       {division.description}
                     </p>
                   </div>
@@ -342,22 +346,22 @@ export const HomePage: React.FC<HomePageProps> = ({
       </section>
 
       {/* Campus Facilities Teaser */}
-      <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+            <span className="inline-block text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
               Campus & Infrastructure
             </span>
-            <h2 className="text-3xl font-extrabold font-serif text-slate-900 mt-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 mt-2">
               Modern Campus Facilities
             </h2>
           </div>
           <button
             onClick={() => onNavigatePage('campus-life', 'facilities')}
-            className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs rounded-xl border border-blue-200 transition-colors flex items-center space-x-1"
+            className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm rounded-xl border border-blue-200 transition-colors flex items-center justify-center space-x-1.5"
           >
             <span>View All Facilities</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
@@ -383,7 +387,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-900 transition-colors">
                   {facility.name}
                 </h3>
-                <p className="text-xs text-slate-600 line-clamp-2">
+                <p className="text-xs sm:text-sm text-slate-600 line-clamp-2">
                   {facility.shortDesc}
                 </p>
               </div>
@@ -392,9 +396,9 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         {/* Student Quick Tools Banner */}
-        <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white border border-blue-800 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-amber-400/20 text-amber-300 rounded-xl border border-amber-400/30">
+        <div className="bg-gradient-to-r from-blue-900 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white border border-blue-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div className="flex items-start sm:items-center space-x-3">
+            <div className="p-2.5 bg-amber-400/20 text-amber-300 rounded-xl border border-amber-400/30 shrink-0">
               <Keyboard className="w-5 h-5" />
             </div>
             <div>
@@ -402,30 +406,28 @@ export const HomePage: React.FC<HomePageProps> = ({
               <h4 className="text-sm sm:text-base font-bold text-white">English Touch Typing Practice (Free • No Login)</h4>
             </div>
           </div>
-          <div className="flex items-center space-x-2">
-            {onOpenTyping && (
-              <button
-                onClick={onOpenTyping}
-                className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl transition-all shadow-xs flex items-center space-x-1.5"
-              >
-                <span>Launch Typing Hub</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+          {onOpenTyping && (
+            <button
+              onClick={onOpenTyping}
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl transition-all shadow-xs flex items-center justify-center space-x-1.5 shrink-0"
+            >
+              <span>Launch Typing Hub</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </section>
 
       {/* Latest News & Upcoming Events Teaser */}
       <section className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="bg-white p-5 sm:p-8 lg:p-10 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
           {/* Latest News */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-xl font-bold font-serif text-slate-900">Latest School News</h3>
+              <h3 className="text-lg sm:text-xl font-bold font-serif text-slate-900">Latest School News</h3>
               <button
                 onClick={() => onNavigatePage('campus-life', 'news')}
-                className="text-xs font-bold text-blue-800 hover:text-blue-950 flex items-center space-x-1"
+                className="min-h-[36px] text-xs font-bold text-blue-800 hover:text-blue-950 flex items-center space-x-1"
               >
                 <span>Read All News</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -447,7 +449,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <h4 className="text-sm font-bold text-slate-900 hover:text-blue-900">
                     {news.title}
                   </h4>
-                  <p className="text-xs text-slate-600 line-clamp-2">
+                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-2">
                     {news.excerpt}
                   </p>
                 </div>
@@ -456,26 +458,26 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Upcoming Event Feature */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-blue-950 to-blue-900 text-white p-6 rounded-2xl space-y-5 flex flex-col justify-between shadow-lg border border-blue-800">
+          <div className="lg:col-span-5 bg-gradient-to-br from-blue-950 to-blue-900 text-white p-5 sm:p-6 rounded-2xl space-y-5 flex flex-col justify-between shadow-lg border border-blue-800">
             <div className="space-y-3">
-              <span className="text-xs font-bold text-amber-300 uppercase tracking-widest bg-blue-900/80 px-3 py-1 rounded-full border border-blue-700">
+              <span className="inline-block text-xs font-bold text-amber-300 uppercase tracking-widest bg-blue-900/80 px-3 py-1 rounded-full border border-blue-700">
                 Featured Event
               </span>
-              <h3 className="text-xl font-bold font-serif text-white">
+              <h3 className="text-lg sm:text-xl font-bold font-serif text-white">
                 {UPCOMING_EVENTS[0].title}
               </h3>
-              <div className="text-xs space-y-1 text-blue-100 font-medium">
+              <div className="text-xs sm:text-sm space-y-1 text-blue-100 font-medium">
                 <p>📅 <strong className="text-amber-300 font-bold">{UPCOMING_EVENTS[0].date}</strong> ({UPCOMING_EVENTS[0].time})</p>
                 <p>📍 <span className="text-white font-medium">{UPCOMING_EVENTS[0].location}</span></p>
               </div>
-              <p className="text-xs text-blue-50 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-blue-50 leading-relaxed font-normal">
                 {UPCOMING_EVENTS[0].description}
               </p>
             </div>
 
             <button
               onClick={onOpenTour}
-              className="w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-colors text-center"
+              className="w-full min-h-[44px] py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors text-center"
             >
               RSVP / Schedule Open House Visit
             </button>

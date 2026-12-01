@@ -58,10 +58,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
       {/* Navigation Sub-Tabs */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap border-b border-slate-200 gap-2 sm:gap-6">
+        <div className="flex overflow-x-auto no-scrollbar border-b border-slate-200 gap-5 sm:gap-6 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => setActiveTab('principal')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'principal'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -72,7 +72,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
           <button
             onClick={() => setActiveTab('philosophy')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'philosophy'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -83,7 +83,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
           <button
             onClick={() => setActiveTab('facts')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'facts'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -97,15 +97,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       {/* Main Tab Content */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         {activeTab === 'principal' && (
-          <div className="space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="space-y-10 sm:space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
               {/* Left Column: Portrait */}
-              <div className="lg:col-span-4 space-y-6">
-                <div className="rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
+              <div className="lg:col-span-4 space-y-5 sm:space-y-6">
+                <div className="rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white">
                   <img
                     src={HEAD_OF_SCHOOL_MESSAGE.image}
                     alt={HEAD_OF_SCHOOL_MESSAGE.name}
-                    className="w-full h-[380px] object-cover object-top"
+                    className="w-full h-72 sm:h-80 lg:h-[380px] object-cover object-top"
                     referrerPolicy="no-referrer"
                     onError={(e) => {
                       const target = e.currentTarget;
@@ -135,16 +135,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                     <MapPin className="w-3.5 h-3.5 text-amber-600 group-hover/loc:scale-110 transition-transform" />
                     Campus Location
                   </p>
-                  <p className="text-xs text-slate-700 underline decoration-blue-300 underline-offset-2">{SCHOOL_INFO.fullAddress}</p>
-                  <p className="text-xs text-blue-900 font-semibold pt-1">📞 {SCHOOL_INFO.phone}</p>
-                  <p className="text-xs text-blue-900 font-semibold">✉️ {SCHOOL_INFO.email}</p>
+                  <p className="text-xs sm:text-sm text-slate-700 underline decoration-blue-300 underline-offset-2">{SCHOOL_INFO.fullAddress}</p>
+                  <p className="text-xs sm:text-sm text-blue-900 font-semibold pt-1">📞 {SCHOOL_INFO.phone}</p>
+                  <p className="text-xs sm:text-sm text-blue-900 font-semibold break-all">✉️ {SCHOOL_INFO.email}</p>
                 </a>
               </div>
 
               {/* Right Column: Full Statement */}
               <div className="lg:col-span-8 space-y-6">
-                <div className="bg-amber-50 border-l-4 border-amber-500 p-6 rounded-r-2xl space-y-2">
-                  <Quote className="w-8 h-8 text-amber-600 opacity-60" />
+                <div className="bg-amber-50 border-l-4 border-amber-500 p-5 sm:p-6 rounded-r-2xl space-y-2">
+                  <Quote className="w-7 h-7 sm:w-8 sm:h-8 text-amber-600 opacity-60" />
                   <p className="text-base sm:text-lg font-serif italic text-slate-900 leading-relaxed font-semibold">
                     "{HEAD_OF_SCHOOL_MESSAGE.quote}"
                   </p>
@@ -165,10 +165,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                   </p>
                 </div>
 
-                <div className="pt-4 flex flex-wrap gap-4 border-t border-slate-200">
+                <div className="pt-4 flex flex-col sm:flex-row gap-3 border-t border-slate-200">
                   <button
                     onClick={onOpenTour}
-                    className="px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center space-x-2"
+                    className="min-h-[44px] px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center space-x-2"
                   >
                     <span>Schedule Campus Visit</span>
                     <ArrowRight className="w-4 h-4 text-amber-400" />
@@ -176,7 +176,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
                   <button
                     onClick={onOpenAdmissions}
-                    className="px-6 py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-colors"
+                    className="min-h-[44px] px-6 py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center"
                   >
                     Request Admission Info
                   </button>
@@ -187,12 +187,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
         )}
 
         {activeTab === 'philosophy' && (
-          <div className="space-y-10">
+          <div className="space-y-8 sm:space-y-10">
             <div className="max-w-3xl space-y-3">
-              <span className="text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+              <span className="inline-block text-xs font-bold text-blue-900 uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
                 Educational Philosophy
               </span>
-              <h2 className="text-3xl font-extrabold font-serif text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900">
                 Progressive & Constructivist Learning Model
               </h2>
               <p className="text-slate-600 text-sm leading-relaxed">
@@ -200,14 +200,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               {EDUCATIONAL_PILLARS.map((pillar) => (
-                <div key={pillar.id} className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div key={pillar.id} className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                   <div className="w-12 h-12 bg-blue-900 text-amber-300 rounded-xl flex items-center justify-center font-bold">
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold font-serif text-slate-900">{pillar.title}</h3>
+                    <h3 className="text-lg sm:text-xl font-bold font-serif text-slate-900">{pillar.title}</h3>
                     <p className="text-xs font-semibold text-blue-900 mt-0.5">{pillar.subtitle}</p>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -215,8 +215,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                   </p>
                   <div className="pt-2 border-t border-slate-100 space-y-1.5">
                     {pillar.highlights.map((h, i) => (
-                      <div key={i} className="flex items-center space-x-2 text-xs font-semibold text-slate-700">
-                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <div key={i} className="flex items-start space-x-2 text-xs font-semibold text-slate-700">
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                         <span>{h}</span>
                       </div>
                     ))}
@@ -238,38 +238,38 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                   {SCHOOL_INFO.accreditations.map((acc, idx) => (
                     <div key={idx} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-3">
                       <Award className="w-5 h-5 text-blue-900 shrink-0" />
-                      <span className="text-xs font-bold text-slate-800">{acc}</span>
+                      <span className="text-xs sm:text-sm font-bold text-slate-800">{acc}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="lg:col-span-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+              <div className="lg:col-span-6 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
                 <h3 className="text-lg font-bold font-serif text-slate-900">Key Institutional Profile</h3>
-                <div className="space-y-2 text-xs text-slate-700">
-                  <div className="flex justify-between py-2 border-b border-slate-200">
+                <div className="space-y-1 text-xs sm:text-sm text-slate-700">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5 border-b border-slate-200">
                     <span className="font-semibold text-slate-500">Established Year:</span>
-                    <span className="font-bold text-slate-900">{SCHOOL_INFO.established}</span>
+                    <span className="font-bold text-slate-900 sm:text-right">{SCHOOL_INFO.established}</span>
                   </div>
-                  <div className="flex justify-between py-2 border-b border-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5 border-b border-slate-200">
                     <span className="font-semibold text-slate-500">Institution Code (IEMIS):</span>
-                    <span className="font-bold text-slate-900">2081 Report Registered</span>
+                    <span className="font-bold text-slate-900 sm:text-right">2081 Report Registered</span>
                   </div>
-                  <div className="flex justify-between py-2 border-b border-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5 border-b border-slate-200">
                     <span className="font-semibold text-slate-500">Academic Levels Offered:</span>
-                    <span className="font-bold text-slate-900">ECD (Nursery, LKG, UKG) to Grade 10</span>
+                    <span className="font-bold text-slate-900 sm:text-right">ECD (Nursery, LKG, UKG) to Grade 10</span>
                   </div>
-                  <div className="flex justify-between py-2 border-b border-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5 border-b border-slate-200">
                     <span className="font-semibold text-slate-500">School Type:</span>
-                    <span className="font-bold text-slate-900">Co-Educational Day School</span>
+                    <span className="font-bold text-slate-900 sm:text-right">Co-Educational Day School</span>
                   </div>
-                  <div className="flex justify-between py-2 border-b border-slate-200">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5 border-b border-slate-200">
                     <span className="font-semibold text-slate-500">Location:</span>
-                    <span className="font-bold text-slate-900">Lalitpur-13, Nepal</span>
+                    <span className="font-bold text-slate-900 sm:text-right">Lalitpur-13, Nepal</span>
                   </div>
-                  <div className="flex justify-between py-2">
+                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-4 py-2.5">
                     <span className="font-semibold text-slate-500">Board Examination:</span>
-                    <span className="font-bold text-slate-900">Grade 10 Secondary Education Examination (SEE)</span>
+                    <span className="font-bold text-slate-900 sm:text-right">Grade 10 Secondary Education Examination (SEE)</span>
                   </div>
                 </div>
               </div>

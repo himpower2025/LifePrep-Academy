@@ -66,10 +66,10 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
 
       {/* Sub-tab navigation */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap border-b border-slate-200 gap-2 sm:gap-6">
+        <div className="flex overflow-x-auto no-scrollbar border-b border-slate-200 gap-5 sm:gap-6 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => setActiveTab('facilities')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'facilities'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -80,7 +80,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
 
           <button
             onClick={() => setActiveTab('clubs')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'clubs'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -91,7 +91,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
 
           <button
             onClick={() => setActiveTab('news')}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
+            className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors ${
               activeTab === 'news'
                 ? 'border-blue-900 text-blue-900'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -107,7 +107,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
         {/* Student Typing Practice Banner */}
         <div className="mb-8 bg-gradient-to-r from-blue-950 to-indigo-950 rounded-2xl p-5 sm:p-6 text-white border border-blue-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
           <div className="space-y-1">
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center space-x-1">
                 <Keyboard className="w-3.5 h-3.5" />
                 <span>Student Keyboarding</span>
@@ -119,22 +119,20 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
             <h3 className="text-lg font-bold font-serif text-white">
               English Touch Typing Practice
             </h3>
-            <p className="text-xs text-blue-100 font-normal">
+            <p className="text-xs sm:text-sm text-blue-100 font-normal">
               Quick access to verified touch-typing lessons, speed tests, and practice games.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2.5 shrink-0">
-            {onOpenTyping && (
-              <button
-                onClick={onOpenTyping}
-                className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs rounded-xl shadow-xs transition-colors flex items-center space-x-1.5"
-              >
-                <Keyboard className="w-3.5 h-3.5 text-slate-950" />
-                <span>Open Typing Hub</span>
-              </button>
-            )}
-          </div>
+          {onOpenTyping && (
+            <button
+              onClick={onOpenTyping}
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center space-x-1.5 shrink-0"
+            >
+              <Keyboard className="w-4 h-4 text-slate-950" />
+              <span>Open Typing Hub</span>
+            </button>
+          )}
         </div>
 
         {activeTab === 'facilities' && (
@@ -172,7 +170,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                       {facility.name}
                     </h3>
 
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {facility.shortDesc}
                     </p>
                   </div>
@@ -204,7 +202,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                   <Cpu className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold font-serif text-slate-900">STEM & Robotics Club</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Students build electronic circuits, program microcontrollers, and design working prototypes for annual science expos.
                 </p>
               </div>
@@ -214,7 +212,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                   <Trophy className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold font-serif text-slate-900">Athletics & Sports</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Structured coaching in football, basketball, badminton, and physical fitness to foster teamwork and healthy habits.
                 </p>
               </div>
@@ -224,7 +222,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold font-serif text-slate-900">Performing Arts & Drama</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Narrative drama, music ensembles, and fine arts exhibitions celebrating Nepalese heritage and creative storytelling.
                 </p>
               </div>
@@ -241,16 +239,16 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {UPCOMING_EVENTS.map((evt) => (
-                  <div key={evt.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                  <div key={evt.id} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="bg-blue-900 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
                           {evt.category}
                         </span>
                         <span className="text-xs text-slate-500 font-semibold">{evt.date}</span>
                       </div>
                       <h3 className="text-lg font-bold font-serif text-slate-900">{evt.title}</h3>
-                      <p className="text-xs text-slate-600 leading-relaxed">{evt.description}</p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{evt.description}</p>
                       <div className="text-xs text-slate-500 space-y-1 pt-1">
                         <p>📍 {evt.location}</p>
                         <p>⏰ {evt.time}</p>
@@ -259,7 +257,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
 
                     <button
                       onClick={onOpenTour}
-                      className="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs rounded-xl border border-blue-200 transition-colors"
+                      className="w-full min-h-[44px] py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm rounded-xl border border-blue-200 transition-colors"
                     >
                       RSVP / Attend Event
                     </button>
@@ -283,15 +281,15 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                       </span>
                     </div>
 
-                    <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                    <div className="p-5 sm:p-6 space-y-3 flex-1 flex flex-col justify-between">
                       <div className="space-y-2">
                         <p className="text-[11px] text-slate-400 font-semibold">{news.date}</p>
                         <h3 className="text-base font-bold font-serif text-slate-900">{news.title}</h3>
-                        <p className="text-xs text-slate-600 leading-relaxed">{news.excerpt}</p>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{news.excerpt}</p>
                       </div>
 
                       <div className="pt-3 border-t border-slate-100">
-                        <p className="text-xs text-slate-700 leading-relaxed">{news.content}</p>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{news.content}</p>
                       </div>
                     </div>
                   </div>

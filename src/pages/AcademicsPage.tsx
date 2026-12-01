@@ -63,12 +63,12 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
 
       {/* Sub-stage selector */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap border-b border-slate-200 gap-2 sm:gap-6">
+        <div className="flex overflow-x-auto no-scrollbar border-b border-slate-200 gap-4 sm:gap-6 -mx-4 px-4 sm:mx-0 sm:px-0">
           {ACADEMIC_DIVISIONS.map((division) => (
             <button
               key={division.id}
               onClick={() => setActiveStage(division.id)}
-              className={`pb-3 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center space-x-2 ${
+              className={`whitespace-nowrap shrink-0 min-h-[44px] pb-3 pt-1 text-xs sm:text-sm font-bold border-b-2 transition-colors flex items-center space-x-2 ${
                 activeStage === division.id
                   ? 'border-blue-900 text-blue-900'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
@@ -85,11 +85,11 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
 
       {/* Selected Division Detailed View */}
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
           {/* Details */}
-          <div className="lg:col-span-7 p-6 sm:p-10 space-y-6 flex flex-col justify-between">
+          <div className="lg:col-span-7 p-5 sm:p-10 space-y-6 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <span className="bg-blue-900 text-amber-300 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider">
                   {selectedDivision.grades}
                 </span>
@@ -111,9 +111,9 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
               </p>
 
               {/* Curriculum Architecture */}
-              <div className="bg-blue-50/80 p-5 rounded-2xl border border-blue-200 space-y-1.5">
+              <div className="bg-blue-50/80 p-4 sm:p-5 rounded-2xl border border-blue-200 space-y-1.5">
                 <p className="text-xs font-bold text-blue-900 uppercase tracking-wider">Curriculum Architecture & Pedagogy</p>
-                <p className="text-xs text-slate-700 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                   {selectedDivision.curriculumOverview}
                 </p>
               </div>
@@ -132,18 +132,18 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
               </div>
             </div>
 
-            <div className="pt-6 border-t border-slate-200 flex flex-wrap gap-4">
+            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={onOpenAdmissions}
-                className="px-6 py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow transition-colors flex items-center space-x-1.5"
+                className="min-h-[44px] px-6 py-3 bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center space-x-1.5"
               >
                 <span>Inquire for {selectedDivision.grades}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
 
               <button
                 onClick={onOpenTour}
-                className="px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs rounded-xl shadow transition-colors"
+                className="min-h-[44px] px-6 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition-colors flex items-center justify-center"
               >
                 Schedule Classroom Visit
               </button>
@@ -151,7 +151,7 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
           </div>
 
           {/* Image & Stats */}
-          <div className="lg:col-span-5 relative min-h-[350px] lg:min-h-full">
+          <div className="lg:col-span-5 relative min-h-[260px] sm:min-h-[340px] lg:min-h-full">
             <img
               src={selectedDivision.image}
               alt={selectedDivision.title}
@@ -160,7 +160,7 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
 
-            <div className="absolute bottom-6 left-6 right-6 p-5 bg-blue-900/90 backdrop-blur-md rounded-2xl border border-blue-700 text-white space-y-2 shadow-xl">
+            <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-4 sm:p-5 bg-blue-900/90 backdrop-blur-md rounded-2xl border border-blue-700 text-white space-y-1.5 shadow-xl">
               <p className="text-xs font-bold text-amber-300 uppercase tracking-widest">Small Class Size Advantage</p>
               <p className="text-xs text-blue-100">
                 Maintaining an 8:1 student-teacher ratio ensures personalized learning plans and individual academic growth.
@@ -174,7 +174,7 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-slate-100 rounded-2xl p-5 sm:p-6 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center space-x-1">
                 <Keyboard className="w-3.5 h-3.5" />
                 <span>Digital Skills</span>
@@ -186,22 +186,20 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
             <h3 className="text-lg font-bold font-serif text-slate-900">
               English Touch Typing Practice
             </h3>
-            <p className="text-xs text-slate-600 font-normal">
+            <p className="text-xs sm:text-sm text-slate-600 font-normal">
               Touch-typing lessons and speed benchmarks for students with zero login required.
             </p>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
-            {onOpenTyping && (
-              <button
-                onClick={onOpenTyping}
-                className="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-amber-300 font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center space-x-1.5"
-              >
-                <Keyboard className="w-3.5 h-3.5 text-amber-300" />
-                <span>Open Typing Hub</span>
-              </button>
-            )}
-          </div>
+          {onOpenTyping && (
+            <button
+              onClick={onOpenTyping}
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-amber-300 font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center space-x-1.5 shrink-0"
+            >
+              <Keyboard className="w-4 h-4 text-amber-300" />
+              <span>Open Typing Hub</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

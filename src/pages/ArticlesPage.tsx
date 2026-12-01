@@ -66,6 +66,18 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
     }
   }, [initialDivision]);
 
+  useEffect(() => {
+    if (!selectedArticle && !writeModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (writeModalOpen) setWriteModalOpen(false);
+        else if (selectedArticle) setSelectedArticle(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedArticle, writeModalOpen]);
+
   const loadArticles = () => {
     setArticles(getStoredArticles());
   };
@@ -183,7 +195,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <button
               onClick={() => setWriteModalOpen(true)}
-              className="inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-bold px-6 py-3.5 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5"
+              className="min-h-[44px] inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-bold px-6 py-3.5 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5"
             >
               <PenTool className="w-5 h-5" />
               <span>Write an Article</span>
@@ -193,10 +205,10 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
       </section>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         {/* Search & Category Filter Bar */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-5 sm:space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center">
             {/* 1. Main Search (Title / Content) */}
             <div className="md:col-span-7 relative">
               <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -205,12 +217,13 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                 placeholder="Search by article title, keyword, or topic..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
+                className="w-full min-h-[44px] pl-12 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label="Clear search query"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -225,12 +238,13 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                 placeholder="Search by educator name or role..."
                 value={authorSearch}
                 onChange={(e) => setAuthorSearch(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
+                className="w-full min-h-[44px] pl-12 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white transition"
               />
               {authorSearch && (
                 <button
                   onClick={() => setAuthorSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label="Clear author filter"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -239,16 +253,16 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
           </div>
 
           {/* 4 Division Category Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-            <div className="flex items-center space-x-2 text-xs font-bold text-slate-500 uppercase tracking-wider mr-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center space-x-2 text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0">
               <Filter className="w-4 h-4 text-blue-900" />
               <span>Division Filter:</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-2 pb-1 -mx-1 px-1">
               <button
                 onClick={() => setSelectedDivision('all')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`whitespace-nowrap shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                   selectedDivision === 'all'
                     ? 'bg-blue-900 text-white shadow-md'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -259,7 +273,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
               <button
                 onClick={() => setSelectedDivision('general')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`whitespace-nowrap shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                   selectedDivision === 'general'
                     ? 'bg-purple-900 text-white shadow-md'
                     : 'bg-purple-50 text-purple-900 hover:bg-purple-100'
@@ -270,7 +284,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
               <button
                 onClick={() => setSelectedDivision('pre-primary')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`whitespace-nowrap shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                   selectedDivision === 'pre-primary'
                     ? 'bg-amber-600 text-white shadow-md'
                     : 'bg-amber-50 text-amber-900 hover:bg-amber-100'
@@ -281,7 +295,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
               <button
                 onClick={() => setSelectedDivision('primary')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`whitespace-nowrap shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                   selectedDivision === 'primary'
                     ? 'bg-blue-700 text-white shadow-md'
                     : 'bg-blue-50 text-blue-900 hover:bg-blue-100'
@@ -292,7 +306,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
               <button
                 onClick={() => setSelectedDivision('secondary')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                className={`whitespace-nowrap shrink-0 min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition ${
                   selectedDivision === 'secondary'
                     ? 'bg-emerald-700 text-white shadow-md'
                     : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
@@ -306,10 +320,10 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
         {/* Featured Article Card (Shown when no active search query or when all is selected) */}
         {!searchQuery && !authorSearch && selectedDivision === 'all' && featuredArticle && (
-          <div className="bg-gradient-to-br from-blue-900 to-slate-900 text-white rounded-3xl overflow-hidden shadow-xl border border-blue-800 grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-7 p-8 lg:p-12 flex flex-col justify-between space-y-6">
+          <div className="bg-gradient-to-br from-blue-900 to-slate-900 text-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-blue-800 grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
-                <div className="flex items-center space-x-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <span className="bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full shadow">
                     FEATURED COLUMN
                   </span>
@@ -330,16 +344,16 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                 </p>
               </div>
 
-              <div className="pt-6 border-t border-blue-800/60 flex items-center justify-between">
+              <div className="pt-5 sm:pt-6 border-t border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center space-x-3">
                   {featuredArticle.authorAvatar ? (
                     <img
                       src={featuredArticle.authorAvatar}
                       alt={featuredArticle.authorName}
-                      className="w-11 h-11 rounded-full object-cover border-2 border-amber-400"
+                      className="w-11 h-11 rounded-full object-cover border-2 border-amber-400 shrink-0"
                     />
                   ) : (
-                    <div className="w-11 h-11 rounded-full bg-amber-400/20 text-amber-300 font-bold flex items-center justify-center border border-amber-400">
+                    <div className="w-11 h-11 rounded-full bg-amber-400/20 text-amber-300 font-bold flex items-center justify-center border border-amber-400 shrink-0">
                       {featuredArticle.authorName[0]}
                     </div>
                   )}
@@ -351,7 +365,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
                 <button
                   onClick={() => setSelectedArticle(featuredArticle)}
-                  className="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/20 text-amber-300 px-4 py-2 rounded-xl text-xs font-bold transition border border-white/20"
+                  className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center space-x-2 bg-white/10 hover:bg-white/20 text-amber-300 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition border border-white/20"
                 >
                   <span>Read Full Article</span>
                   <ChevronRight className="w-4 h-4" />
@@ -397,13 +411,13 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                   setAuthorSearch('');
                   setSelectedDivision('all');
                 }}
-                className="bg-blue-900 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition"
+                className="min-h-[44px] bg-blue-900 hover:bg-blue-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
               >
                 Reset All Filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {filteredArticles.map((article) => {
                 const badge = getDivisionBadge(article.division);
                 return (
@@ -427,7 +441,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                       </div>
 
                       {/* Content Info */}
-                      <div className="p-6 space-y-4">
+                      <div className="p-5 sm:p-6 space-y-3 sm:space-y-4">
                         <div className="flex items-center space-x-3 text-xs text-slate-500 font-medium">
                           <span className="flex items-center space-x-1">
                             <Calendar className="w-3.5 h-3.5 text-slate-400" />
@@ -454,31 +468,31 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                     </div>
 
                     {/* Author Footer */}
-                    <div className="p-6 pt-0 border-t border-slate-100 mt-4 flex items-center justify-between">
-                      <div className="flex items-center space-x-2.5">
+                    <div className="px-5 sm:px-6 py-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center space-x-2.5 min-w-0">
                         {article.authorAvatar ? (
                           <img
                             src={article.authorAvatar}
                             alt={article.authorName}
-                            className="w-8 h-8 rounded-full object-cover border border-slate-200"
+                            className="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
                           />
                         ) : (
-                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-900 font-bold text-xs flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-900 font-bold text-xs flex items-center justify-center shrink-0">
                             {article.authorName[0]}
                           </div>
                         )}
-                        <div>
-                          <p className="text-xs font-bold text-slate-900 line-clamp-1">{article.authorName}</p>
-                          <p className="text-[10px] text-slate-500 line-clamp-1">{article.authorRole}</p>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">{article.authorName}</p>
+                          <p className="text-[10px] text-slate-500 truncate">{article.authorRole}</p>
                         </div>
                       </div>
 
                       <button
                         onClick={() => setSelectedArticle(article)}
-                        className="text-blue-900 hover:text-amber-600 text-xs font-bold inline-flex items-center space-x-1"
+                        className="min-h-[40px] px-2.5 text-blue-900 hover:text-amber-600 text-xs font-bold inline-flex items-center space-x-1 shrink-0"
                       >
                         <span>Read</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
                   </article>
@@ -489,13 +503,26 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
         </div>
       </div>
 
-      {/* FULL ARTICLE READING MODAL */}
+      {/* FULL ARTICLE READING BOTTOM SHEET / MODAL */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8 max-h-[90vh] flex flex-col">
+        <div
+          onClick={() => setSelectedArticle(null)}
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-4xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] flex flex-col"
+          >
+            {/* Mobile Drag Handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-900 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-white/30" />
+            </div>
+
             {/* Modal Header Bar */}
-            <div className="p-4 sm:p-6 bg-slate-900 text-white flex items-center justify-between sticky top-0 z-20 border-b border-slate-800">
-              <div className="flex items-center space-x-3">
+            <div className="px-4 py-3 sm:p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0 gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                 <span className={`text-[10px] font-bold px-3 py-1 rounded-full border ${getDivisionBadge(selectedArticle.division).color}`}>
                   {getDivisionBadge(selectedArticle.division).label}
                 </span>
@@ -503,14 +530,15 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
               </div>
               <button
                 onClick={() => setSelectedArticle(null)}
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+                aria-label="Close article"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Scrollable Body */}
-            <div className="p-6 sm:p-10 overflow-y-auto space-y-8 flex-1">
+            <div className="p-5 sm:p-10 overflow-y-auto overscroll-contain space-y-6 sm:space-y-8 flex-1">
               <div className="space-y-4">
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-slate-900 leading-tight">
                   {selectedArticle.title}
@@ -523,10 +551,10 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                       <img
                         src={selectedArticle.authorAvatar}
                         alt={selectedArticle.authorName}
-                        className="w-12 h-12 rounded-full object-cover border-2 border-amber-400"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-amber-400 shrink-0"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-blue-900 text-white font-bold flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">
                         {selectedArticle.authorName[0]}
                       </div>
                     )}
@@ -547,7 +575,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
 
               {/* Cover Image */}
               {selectedArticle.coverImage && (
-                <div className="rounded-2xl overflow-hidden max-h-[400px] bg-slate-100 shadow-sm">
+                <div className="rounded-2xl overflow-hidden max-h-[360px] bg-slate-100 shadow-sm">
                   <img
                     src={selectedArticle.coverImage}
                     alt={selectedArticle.title}
@@ -557,7 +585,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
               )}
 
               {/* Article Content Paragraphs */}
-              <div className="prose prose-slate max-w-none space-y-6 text-slate-800 text-base leading-relaxed font-sans">
+              <div className="prose prose-slate max-w-none space-y-5 text-slate-800 text-sm sm:text-base leading-relaxed font-sans">
                 {selectedArticle.content.split('\n\n').map((paragraph, idx) => (
                   <p key={idx} className="whitespace-pre-line">
                     {paragraph}
@@ -579,11 +607,11 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-600">Life Preparatory Academy Educator Column</span>
+            <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+              <span className="text-xs font-bold text-slate-600 text-center sm:text-left">Life Preparatory Academy Educator Column</span>
               <button
                 onClick={() => setSelectedArticle(null)}
-                className="bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition"
+                className="w-full sm:w-auto min-h-[44px] bg-blue-900 hover:bg-blue-800 text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm transition"
               >
                 Close Article
               </button>
@@ -592,29 +620,43 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
         </div>
       )}
 
-      {/* WRITE / PUBLISH ARTICLE MODAL FOR TEACHERS & ADMINS */}
+      {/* WRITE / PUBLISH ARTICLE BOTTOM SHEET / MODAL */}
       {writeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div className="p-6 bg-blue-950 text-white flex items-center justify-between border-b border-amber-400/30">
-              <div className="flex items-center space-x-2">
-                <PenTool className="w-5 h-5 text-amber-300" />
-                <h3 className="text-lg font-serif font-bold text-white">Write a Faculty Article / Column</h3>
+        <div
+          onClick={() => setWriteModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6 animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92dvh] flex flex-col"
+          >
+            {/* Mobile Drag Handle */}
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-blue-950 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-white/30" />
+            </div>
+
+            <div className="px-5 py-4 sm:p-6 bg-blue-950 text-white flex items-center justify-between border-b border-amber-400/30 shrink-0 gap-3">
+              <div className="flex items-center space-x-2 min-w-0">
+                <PenTool className="w-5 h-5 text-amber-300 shrink-0" />
+                <h3 className="text-base sm:text-lg font-serif font-bold text-white truncate">Write a Faculty Article / Column</h3>
               </div>
               <button
                 onClick={() => setWriteModalOpen(false)}
-                className="text-slate-300 hover:text-white"
+                aria-label="Close article editor"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-300 hover:text-white rounded-full hover:bg-white/10 transition shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handlePublishArticle} className="p-6 sm:p-8 space-y-6">
+            <form onSubmit={handlePublishArticle} className="p-5 sm:p-8 space-y-5 overflow-y-auto overscroll-contain flex-1">
               {publishSuccess ? (
                 <div className="p-8 text-center space-y-3 bg-emerald-50 text-emerald-900 rounded-2xl border border-emerald-200">
                   <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
                   <h4 className="text-lg font-bold">Article Published Successfully!</h4>
-                  <p className="text-xs text-emerald-700">Your column is now visible under the chosen division category.</p>
+                  <p className="text-xs sm:text-sm text-emerald-700">Your column is now visible under the chosen division category.</p>
                 </div>
               ) : (
                 <>
@@ -629,7 +671,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                       placeholder="e.g. Fostering Critical Inquiry in Primary Mathematics"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                      className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                     />
                   </div>
 
@@ -645,7 +687,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                         placeholder="e.g. Ms. Saraswati Sharma"
                         value={authorName}
                         onChange={(e) => setAuthorName(e.target.value)}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                        className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                       />
                     </div>
 
@@ -658,7 +700,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                         placeholder="e.g. Senior Science Educator"
                         value={authorRole}
                         onChange={(e) => setAuthorRole(e.target.value)}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                        className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                       />
                     </div>
                   </div>
@@ -671,7 +713,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                     <select
                       value={division}
                       onChange={(e) => setDivision(e.target.value as ArticleDivision)}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white font-semibold"
+                      className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white font-semibold"
                     >
                       <option value="general">General Pedagogy / Whole School</option>
                       <option value="pre-primary">Early Childhood Development (ECD - Nursery to UKG)</option>
@@ -690,7 +732,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                       placeholder="A brief 1-2 sentence overview of your article"
                       value={summary}
                       onChange={(e) => setSummary(e.target.value)}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                      className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                     />
                   </div>
 
@@ -701,11 +743,11 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                     </label>
                     <textarea
                       required
-                      rows={6}
+                      rows={5}
                       placeholder="Write your article, thoughts, and educational insights here..."
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                     ></textarea>
                   </div>
 
@@ -720,7 +762,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                         placeholder="https://..."
                         value={coverImage}
                         onChange={(e) => setCoverImage(e.target.value)}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                        className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                       />
                     </div>
 
@@ -733,23 +775,23 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({
                         placeholder="STEM, Pedagogy, Outdoor Learning"
                         value={tagsInput}
                         onChange={(e) => setTagsInput(e.target.value)}
-                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
+                        className="w-full min-h-[44px] px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-900 focus:bg-white"
                       />
                     </div>
                   </div>
 
                   {/* Submit buttons */}
-                  <div className="pt-4 flex items-center justify-end space-x-3">
+                  <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
                     <button
                       type="button"
                       onClick={() => setWriteModalOpen(false)}
-                      className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
+                      className="min-h-[44px] px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="bg-blue-950 hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-md transition"
+                      className="min-h-[44px] bg-blue-950 hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition"
                     >
                       Publish Article
                     </button>

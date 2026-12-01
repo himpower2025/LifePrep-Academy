@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Search, ArrowRight, BookOpen } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Search, ArrowRight } from 'lucide-react';
 import { SEARCH_INDEX } from '../../data/schoolData';
 
 interface SearchModalProps {
@@ -17,6 +17,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 }) => {
   const [query, setQuery] = useState('');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const results = query.trim() === ''
@@ -29,7 +38,6 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       );
 
   const handleSelectResult = (sectionId: string) => {
-    // Map legacy sectionId to page & subTab
     if (sectionId === 'hero') onNavigatePage('home');
     else if (sectionId === 'head-message') onNavigatePage('about', 'principal');
     else if (sectionId === 'pillars') onNavigatePage('about', 'philosophy');
@@ -41,64 +49,75 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClose();
       if (onOpenTyping) onOpenTyping();
       return;
-    }
-    else onNavigatePage('home');
+    } else onNavigatePage('home');
 
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center p-4 pt-16 sm:pt-24">
-      <div className="bg-white text-slate-900 max-w-xl w-full rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[80vh]">
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 pt-10 sm:pt-20"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search school website"
+    >
+      <div
+        className="bg-white text-slate-900 max-w-xl w-full rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85dvh]"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Search Bar Input */}
-        <div className="p-4 bg-slate-900 flex items-center space-x-3 border-b border-slate-800">
+        <div className="p-3.5 sm:p-4 bg-slate-900 flex items-center gap-3 border-b border-slate-800 shrink-0">
           <Search className="w-5 h-5 text-amber-400 shrink-0" />
           <input
             type="text"
             autoFocus
-            placeholder="Search LPA programs, admissions, STEM labs, events..."
+            placeholder="Search programs, admissions, labs, events..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-white placeholder-slate-400 text-sm focus:outline-none"
+            className="w-full bg-transparent text-white placeholder-slate-400 text-base sm:text-sm focus:outline-none min-w-0"
           />
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg"
+            aria-label="Close search"
+            className="min-h-[44px] min-w-[44px] -mr-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Results Feed */}
-        <div className="p-4 overflow-y-auto space-y-2 flex-1 text-xs">
-          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-2">
-            {results.length} Result{results.length !== 1 ? 's' : ''} Found
+        <div className="p-4 overflow-y-auto overscroll-contain space-y-2 flex-1">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">
+            {results.length} Result{results.length !== 1 ? 's' : ''}
           </p>
 
           {results.length === 0 ? (
-            <div className="text-center py-8 text-slate-500">
-              No matching information found. Try searching for "Admissions", "STEM", "Academics", or "Nursery".
+            <div className="text-center py-10 text-sm text-slate-500">
+              No matching information found. Try "Admissions", "STEM", "Academics", or "Nursery".
             </div>
           ) : (
             results.map((item) => (
-              <div
+              <button
                 key={item.id}
+                type="button"
                 onClick={() => handleSelectResult(item.sectionId)}
-                className="p-3 bg-slate-50 hover:bg-amber-50 rounded-2xl border border-slate-200 hover:border-amber-400 transition-colors cursor-pointer flex items-center justify-between group"
+                className="w-full text-left p-3.5 bg-slate-50 hover:bg-amber-50 rounded-2xl border border-slate-200 hover:border-amber-400 transition-colors flex items-center justify-between group gap-3"
               >
-                <div className="space-y-0.5">
-                  <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded uppercase">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-xs font-bold text-amber-800">
                     {item.category}
                   </span>
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-800">
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-amber-900">
                     {item.title}
                   </h4>
-                  <p className="text-[11px] text-slate-600">
+                  <p className="text-xs text-slate-600 line-clamp-2">
                     {item.description}
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
-              </div>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-all shrink-0" />
+              </button>
             ))
           )}
         </div>
