@@ -41,30 +41,6 @@ import {
   saveStoredArticles
 } from '../data/articlesData';
 
-const ADMIN_EMAILS_STORAGE_KEY = 'lpa_allowed_admin_emails_v2';
-const PRIMARY_ADMIN_EMAIL = 'rajumoktan@gmail.com';
-
-const getStoredAllowedEmails = (): string[] => {
-  try {
-    const raw = localStorage.getItem(ADMIN_EMAILS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch (e) {
-    console.error('Failed to parse allowed admin emails', e);
-  }
-  return [PRIMARY_ADMIN_EMAIL];
-};
-
-const saveStoredAllowedEmails = (emails: string[]) => {
-  try {
-    localStorage.setItem(ADMIN_EMAILS_STORAGE_KEY, JSON.stringify(emails));
-  } catch (e) {
-    console.error('Failed to save allowed admin emails', e);
-  }
-};
-
 type AdminTab = 'popups' | 'events' | 'news' | 'articles' | 'admins';
 
 interface DeleteTarget {
@@ -93,14 +69,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   onOpenTour,
   onNavigateHome
 }) => {
-  // Authentication state
+  // Authentication state (Bearer token held in memory only)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [currentAdminEmail, setCurrentAdminEmail] = useState<string>('');
+  const [primaryAdminEmail, setPrimaryAdminEmail] = useState<string>('');
+  const [isPrimaryAdmin, setIsPrimaryAdmin] = useState<boolean>(false);
+  const [requiresSetup, setRequiresSetup] = useState<boolean | null>(null);
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState<boolean>(false);
   const [emailInput, setEmailInput] = useState<string>('');
-  const [pinInput, setPinInput] = useState<string>('');
+  const [passwordInput, setPasswordInput] = useState<string>('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState<string>('');
   const [authError, setAuthError] = useState<string>('');
 
   // Allowed Staff Access
-  const [allowedEmails, setAllowedEmails] = useState<string[]>([PRIMARY_ADMIN_EMAIL]);
+  const [allowedEmails, setAllowedEmails] = useState<string[]>([]);
   const [newAdminEmailInput, setNewAdminEmailInput] = useState<string>('');
   const [adminEmailError, setAdminEmailError] = useState<string>('');
 
@@ -176,14 +159,37 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   });
 
   useEffect(() => {
-    if (sessionStorage.getItem('lpa_admin_auth') === 'true') {
-      setIsAuthenticated(true);
+    // Remove any legacy browser-stored admin auth tokens or allowlists
+    try {
+      sessionStorage.removeItem('lpa_admin_auth');
+      sessionStorage.removeItem('lpa_admin_email');
+      localStorage.removeItem('lpa_allowed_admin_emails_v2');
+    } catch {
+      // ignore storage errors
     }
+
     setPopups(getStoredPopups());
     setEvents(getStoredEvents());
     setNewsList(getStoredNews());
     setArticles(getStoredArticles());
-    setAllowedEmails(getStoredAllowedEmails());
+
+    let cancelled = false;
+    fetch('/api/admin/status')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) {
+          setRequiresSetup(Boolean(data?.requiresSetup));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setRequiresSetup(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const showToast = (message: string) => {
@@ -193,40 +199,137 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     }, 3000);
   };
 
+  const loadStaffEmails = async (token: string) => {
+    try {
+      const res = await fetch('/api/admin/staff', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.emails)) {
+          setAllowedEmails(data.emails);
+        }
+        if (typeof data.primaryEmail === 'string') {
+          setPrimaryAdminEmail(data.primaryEmail);
+        }
+        if (typeof data.isPrimary === 'boolean') {
+          setIsPrimaryAdmin(data.isPrimary);
+        }
+      }
+    } catch {
+      // keep existing list
+    }
+  };
+
   // Auth handlers
-  const handleLogin = (e: React.FormEvent) => {
+  const handleSetup = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
 
     const cleanEmail = emailInput.trim().toLowerCase();
-    const cleanPin = pinInput.trim();
-
-    if (!cleanEmail) {
-      setAuthError('Please enter your staff email.');
+    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      setAuthError('Please enter a valid email address.');
       return;
     }
 
-    const currentAllowed = getStoredAllowedEmails();
-    const isAllowed = currentAllowed.some((em) => em.toLowerCase() === cleanEmail);
-
-    if (!isAllowed) {
-      setAuthError('This email does not have staff access yet.');
+    if (passwordInput.trim().length < 6) {
+      setAuthError('Password must be at least 6 characters.');
       return;
     }
 
-    if (cleanPin !== '1234' && cleanPin !== '2026') {
-      setAuthError('Incorrect PIN. Default staff PIN is 1234 or 2026.');
+    if (passwordInput !== confirmPasswordInput) {
+      setAuthError('Passwords do not match.');
       return;
     }
 
-    setIsAuthenticated(true);
-    sessionStorage.setItem('lpa_admin_auth', 'true');
-    sessionStorage.setItem('lpa_admin_email', cleanEmail);
+    setIsAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, password: passwordInput })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data?.error || 'Could not complete admin setup.');
+        if (res.status === 403) {
+          setRequiresSetup(false);
+        }
+        return;
+      }
+
+      setAuthToken(data.token);
+      setCurrentAdminEmail(data.email || cleanEmail);
+      setPrimaryAdminEmail(data.primaryEmail || cleanEmail);
+      setIsPrimaryAdmin(Boolean(data.isPrimary));
+      setAllowedEmails([data.email || cleanEmail]);
+      setRequiresSetup(false);
+      setIsAuthenticated(true);
+      setEmailInput('');
+      setPasswordInput('');
+      setConfirmPasswordInput('');
+    } catch {
+      setAuthError('Unable to reach authentication server.');
+    } finally {
+      setIsAuthSubmitting(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+
+    const cleanEmail = emailInput.trim().toLowerCase();
+    if (!cleanEmail || !passwordInput) {
+      setAuthError('Please enter your email and password.');
+      return;
+    }
+
+    setIsAuthSubmitting(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, password: passwordInput })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data?.error || 'Sign-in failed. Please verify your credentials.');
+        if (res.status === 409) {
+          setRequiresSetup(true);
+        }
+        return;
+      }
+
+      setAuthToken(data.token);
+      setCurrentAdminEmail(data.email || cleanEmail);
+      setPrimaryAdminEmail(data.primaryEmail || cleanEmail);
+      setIsPrimaryAdmin(Boolean(data.isPrimary));
+      setIsAuthenticated(true);
+      setEmailInput('');
+      setPasswordInput('');
+      await loadStaffEmails(data.token);
+    } catch {
+      setAuthError('Unable to reach authentication server.');
+    } finally {
+      setIsAuthSubmitting(false);
+    }
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem('lpa_admin_auth');
-    sessionStorage.removeItem('lpa_admin_email');
+    setAuthToken(null);
+    setCurrentAdminEmail('');
+    setPrimaryAdminEmail('');
+    setIsPrimaryAdmin(false);
+    setAllowedEmails([]);
+    setEmailInput('');
+    setPasswordInput('');
+    setConfirmPasswordInput('');
+    setAuthError('');
     setIsAuthenticated(false);
   };
 
@@ -242,7 +345,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   };
 
   // Staff Access handlers
-  const handleAddAdminEmail = (e: React.FormEvent) => {
+  const handleAddAdminEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     setAdminEmailError('');
     const target = newAdminEmailInput.trim().toLowerCase();
@@ -257,11 +360,37 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       return;
     }
 
-    const updated = [...allowedEmails, target];
-    setAllowedEmails(updated);
-    saveStoredAllowedEmails(updated);
-    setNewAdminEmailInput('');
-    showToast('Staff access added.');
+    if (!authToken) {
+      handleLogout();
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/staff', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ email: target })
+      });
+      const data = await res.json();
+      if (res.status === 401) {
+        handleLogout();
+        return;
+      }
+      if (!res.ok) {
+        setAdminEmailError(data?.error || 'Could not add staff email.');
+        return;
+      }
+      if (Array.isArray(data.emails)) {
+        setAllowedEmails(data.emails);
+      }
+      setNewAdminEmailInput('');
+      showToast('Staff access added.');
+    } catch {
+      setAdminEmailError('Unable to update staff access right now.');
+    }
   };
 
   // Popup handlers
@@ -507,7 +636,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   };
 
   // Unified Delete confirmation handler
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
 
     if (deleteTarget.type === 'popup') {
@@ -531,10 +660,32 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       saveStoredArticles(updated);
       showToast('Column deleted.');
     } else if (deleteTarget.type === 'admin') {
-      const updated = allowedEmails.filter((em) => em.toLowerCase() !== deleteTarget.id.toLowerCase());
-      setAllowedEmails(updated);
-      saveStoredAllowedEmails(updated);
-      showToast('Staff access removed.');
+      if (!authToken) {
+        handleLogout();
+        setDeleteTarget(null);
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/staff', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ email: deleteTarget.id })
+        });
+        if (res.status === 401) {
+          handleLogout();
+        } else if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.emails)) {
+            setAllowedEmails(data.emails);
+          }
+          showToast('Staff access removed.');
+        }
+      } catch {
+        showToast('Could not remove staff access.');
+      }
     }
 
     setDeleteTarget(null);
@@ -556,76 +707,149 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   );
 
   // =========================================================
-  // 1. SIGN-IN SCREEN
+  // 1. SIGN-IN / INITIAL SETUP SCREEN
   // =========================================================
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 sm:p-10 shadow-sm space-y-7">
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 shadow-sm space-y-7">
           <div className="space-y-1.5">
             <p className="text-sm font-semibold text-blue-900">Life-Prep Academy</p>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight font-sans">
-              Staff Sign In
+              {requiresSetup ? 'Initial Admin Setup' : 'Staff Sign In'}
             </h1>
             <p className="text-sm text-slate-500">
-              Sign in to update notices, calendar events, and school news.
+              {requiresSetup
+                ? 'Set the primary admin email and password to lock access to this portal.'
+                : 'Sign in to update notices, calendar events, and school news.'}
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div>
-              <label htmlFor="admin-email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Staff Email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="rajumoktan@gmail.com"
-                autoFocus
-                className="w-full px-3.5 py-2.5 text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
-              />
+          {requiresSetup === null ? (
+            <div className="py-8 text-center text-sm text-slate-500">
+              Checking portal status...
             </div>
-
-            <div>
-              <label htmlFor="admin-pin" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Security PIN
-              </label>
-              <input
-                id="admin-pin"
-                type="password"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                placeholder="Enter PIN (default: 1234)"
-                className="w-full px-3.5 py-2.5 text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
-              />
-            </div>
-
-            {authError && (
-              <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{authError}</span>
+          ) : requiresSetup ? (
+            <form onSubmit={handleSetup} autoComplete="off" className="space-y-5">
+              <div>
+                <label htmlFor="setup-admin-email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Admin Email
+                </label>
+                <input
+                  id="setup-admin-email"
+                  name="setup-admin-email"
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  autoComplete="off"
+                  autoFocus
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+                />
               </div>
-            )}
 
-            <button
-              type="submit"
-              className="w-full min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[15px] rounded-xl transition-colors"
-            >
-              Sign In
-            </button>
-          </form>
+              <div>
+                <label htmlFor="setup-admin-password" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Password
+                </label>
+                <input
+                  id="setup-admin-password"
+                  name="setup-admin-password"
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  autoComplete="new-password"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="setup-admin-confirm" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Confirm Password
+                </label>
+                <input
+                  id="setup-admin-confirm"
+                  name="setup-admin-confirm"
+                  type="password"
+                  value={confirmPasswordInput}
+                  onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                  autoComplete="new-password"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+                />
+              </div>
+
+              {authError && (
+                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isAuthSubmitting}
+                className="w-full min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold text-[15px] rounded-xl transition-colors"
+              >
+                {isAuthSubmitting ? 'Saving...' : 'Save & Enter Portal'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleLogin} autoComplete="off" className="space-y-5">
+              <div>
+                <label htmlFor="admin-email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Staff Email
+                </label>
+                <input
+                  id="admin-email"
+                  name="staff-email"
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  autoComplete="off"
+                  autoFocus
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="admin-password" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Password
+                </label>
+                <input
+                  id="admin-password"
+                  name="staff-password"
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  autoComplete="current-password"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+                />
+              </div>
+
+              {authError && (
+                <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isAuthSubmitting}
+                className="w-full min-h-[44px] py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-semibold text-[15px] rounded-xl transition-colors"
+              >
+                {isAuthSubmitting ? 'Signing In...' : 'Sign In'}
+              </button>
+            </form>
+          )}
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-sm">
             <button
               type="button"
               onClick={onNavigateHome}
-              className="text-slate-600 hover:text-slate-900 font-medium transition-colors"
+              className="min-h-[36px] text-slate-600 hover:text-slate-900 font-medium transition-colors"
             >
               Back to website
             </button>
-            <span className="text-[13px] text-slate-400">Default PIN: 1234</span>
           </div>
         </div>
       </div>
@@ -635,7 +859,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // =========================================================
   // 2. LOGGED-IN ADMIN WORKSPACE
   // =========================================================
-  const currentAdminEmail = sessionStorage.getItem('lpa_admin_email') || emailInput || PRIMARY_ADMIN_EMAIL;
 
   const navItems: {
     id: AdminTab;
@@ -1242,40 +1465,48 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           ========================================================= */}
           {activeTab === 'admins' && (
             <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
-              <form onSubmit={handleAddAdminEmail} className="space-y-3 max-w-lg">
-                <label htmlFor="new-staff-email" className="block text-sm font-medium text-slate-700">
-                  Add a colleague by email
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    id="new-staff-email"
-                    type="email"
-                    value={newAdminEmailInput}
-                    onChange={(e) => {
-                      setNewAdminEmailInput(e.target.value);
-                      setAdminEmailError('');
-                    }}
-                    placeholder="teacher@lpanc.edu.np"
-                    className="flex-1 px-3.5 py-2.5 text-[15px] text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                  <button
-                    type="submit"
-                    className="min-h-[44px] px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Add Staff
-                  </button>
-                </div>
-                {adminEmailError && (
-                  <p className="text-sm text-red-600">{adminEmailError}</p>
-                )}
-                <p className="text-[13px] text-slate-500">
-                  Added staff can sign in using their email and the school PIN (1234 or 2026).
+              {isPrimaryAdmin ? (
+                <form onSubmit={handleAddAdminEmail} autoComplete="off" className="space-y-3 max-w-lg">
+                  <label htmlFor="new-staff-email" className="block text-sm font-medium text-slate-700">
+                    Add an admin by email
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      id="new-staff-email"
+                      type="email"
+                      value={newAdminEmailInput}
+                      onChange={(e) => {
+                        setNewAdminEmailInput(e.target.value);
+                        setAdminEmailError('');
+                      }}
+                      autoComplete="off"
+                      className="flex-1 min-h-[44px] px-3.5 py-2.5 text-base sm:text-[15px] text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                    <button
+                      type="submit"
+                      className="min-h-[44px] px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Add Admin
+                    </button>
+                  </div>
+                  {adminEmailError && (
+                    <p className="text-sm text-red-600">{adminEmailError}</p>
+                  )}
+                  <p className="text-[13px] text-slate-500">
+                    Added staff can sign in using their email and the admin password.
+                  </p>
+                </form>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  Only the primary administrator can add or remove admin access.
                 </p>
-              </form>
+              )}
 
               <div className="border-t border-slate-100 divide-y divide-slate-100">
                 {allowedEmails.map((adminEmail) => {
-                  const isPrimary = adminEmail.toLowerCase() === PRIMARY_ADMIN_EMAIL;
+                  const isPrimary =
+                    Boolean(primaryAdminEmail) &&
+                    adminEmail.toLowerCase() === primaryAdminEmail.toLowerCase();
                   return (
                     <div
                       key={adminEmail}
@@ -1286,17 +1517,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {adminEmail}
                         </p>
                         <p className="text-[13px] text-slate-500">
-                          {isPrimary ? 'Principal (Primary Admin)' : 'Staff Member'}
+                          {isPrimary ? 'Primary Admin' : 'Admin Member'}
                         </p>
                       </div>
 
-                      {!isPrimary && (
+                      {isPrimaryAdmin && !isPrimary && (
                         <button
                           type="button"
                           onClick={() =>
                             setDeleteTarget({ type: 'admin', id: adminEmail, label: adminEmail })
                           }
-                          className="min-h-[38px] px-3 text-sm font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap"
+                          className="min-h-[40px] px-3 text-sm font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors whitespace-nowrap"
                         >
                           Remove
                         </button>
