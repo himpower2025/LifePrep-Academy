@@ -120,6 +120,10 @@ function mergeSiteContentWithDefaults(partial: Partial<SiteContent> | null | und
     schoolInfo: {
       ...DEFAULT_SITE_CONTENT.schoolInfo,
       ...(partial.schoolInfo || {}),
+      secondaryPhone:
+        partial.schoolInfo?.secondaryPhone === '+977 9876543210'
+          ? ''
+          : partial.schoolInfo?.secondaryPhone || '',
       accreditations: Array.isArray(partial.schoolInfo?.accreditations)
         ? partial.schoolInfo.accreditations
         : DEFAULT_SITE_CONTENT.schoolInfo.accreditations,

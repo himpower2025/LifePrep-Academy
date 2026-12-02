@@ -2119,7 +2119,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                   <div>
                     <label htmlFor="school-phone" className="block text-sm font-medium text-slate-700 mb-1.5">
-                      Primary Phone
+                      Official Phone Number
                     </label>
                     <input
                       id="school-phone"
@@ -2128,25 +2128,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       onChange={(e) =>
                         setSiteContent((prev) => ({
                           ...prev,
-                          schoolInfo: { ...prev.schoolInfo, phone: e.target.value }
-                        }))
-                      }
-                      className="w-full px-3.5 py-2.5 text-[15px] text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="school-phone-2" className="block text-sm font-medium text-slate-700 mb-1.5">
-                      Secondary Phone / Mobile
-                    </label>
-                    <input
-                      id="school-phone-2"
-                      type="text"
-                      value={siteContent.schoolInfo.secondaryPhone}
-                      onChange={(e) =>
-                        setSiteContent((prev) => ({
-                          ...prev,
-                          schoolInfo: { ...prev.schoolInfo, secondaryPhone: e.target.value }
+                          schoolInfo: { ...prev.schoolInfo, phone: e.target.value, secondaryPhone: '' }
                         }))
                       }
                       className="w-full px-3.5 py-2.5 text-[15px] text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900"

@@ -23,7 +23,7 @@ export const SCHOOL_INFO = {
   location: "Lalitpur-13, Nepal",
   fullAddress: "Lalitpur-13, Kathmandu Valley, Nepal",
   phone: "+977 1-5185076",
-  secondaryPhone: "+977 9876543210",
+  secondaryPhone: "",
   email: "lifeprepacademy2022@gmail.com",
   infoEmail: "lifeprepacademy2022@gmail.com",
   website: "https://lpa.edu.np",

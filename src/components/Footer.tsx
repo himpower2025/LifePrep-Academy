@@ -98,18 +98,13 @@ export const Footer: React.FC<FooterProps> = ({
                 <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 group-hover/map:scale-110 transition-transform" />
                 <span>{SCHOOL_INFO.fullAddress}</span>
               </a>
-              <div className="flex items-center space-x-2.5 py-1">
+              <a
+                href={`tel:${SCHOOL_INFO.phone.replace(/\s+/g, '')}`}
+                className="flex items-center space-x-2.5 py-1 hover:text-amber-300 transition-colors"
+              >
                 <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                <div className="flex flex-wrap items-center gap-x-1.5">
-                  <a href={`tel:${SCHOOL_INFO.phone.replace(/\s+/g, '')}`} className="hover:text-amber-300 transition-colors">
-                    {SCHOOL_INFO.phone}
-                  </a>
-                  <span>/</span>
-                  <a href={`tel:${SCHOOL_INFO.secondaryPhone.replace(/\s+/g, '')}`} className="hover:text-amber-300 transition-colors">
-                    {SCHOOL_INFO.secondaryPhone}
-                  </a>
-                </div>
-              </div>
+                <span>{SCHOOL_INFO.phone}</span>
+              </a>
               <a
                 href={`mailto:${SCHOOL_INFO.infoEmail}`}
                 className="flex items-center space-x-2.5 py-1 hover:text-amber-300 transition-colors"
