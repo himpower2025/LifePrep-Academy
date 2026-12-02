@@ -11,7 +11,7 @@ import {
   ArrowRight,
   HelpCircle
 } from 'lucide-react';
-import { SCHOOL_INFO } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 
 interface AdmissionsPageProps {
   initialSubTab?: string;
@@ -24,6 +24,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({
   onOpenAdmissionsModal,
   onOpenTourModal,
 }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [activeTab, setActiveTab] = useState<string>(initialSubTab);
 
   useEffect(() => {
@@ -157,9 +158,14 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({
             </div>
 
             <div className="bg-amber-50 p-5 sm:p-6 rounded-2xl border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
+              <div className="space-y-1">
                 <h3 className="text-base font-bold text-slate-900">Ready to begin your inquiry?</h3>
-                <p className="text-xs sm:text-sm text-slate-600">Our admissions desk is open Monday to Friday, 8:30 AM to 4:00 PM.</p>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Our admissions desk is open Monday to Friday, 8:30 AM to 4:00 PM. All inquiries go to{' '}
+                  <a href={`mailto:${SCHOOL_INFO.infoEmail}`} className="font-bold text-blue-900 hover:underline break-all">
+                    {SCHOOL_INFO.infoEmail}
+                  </a>.
+                </p>
               </div>
               <button
                 onClick={onOpenAdmissionsModal}
@@ -183,7 +189,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({
             </div>
 
             <div className="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-md space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div className="space-y-2">
                   <p className="text-xs font-bold text-blue-900 uppercase">Campus Address</p>
                   <p className="text-sm font-semibold text-slate-800">{SCHOOL_INFO.fullAddress}</p>
@@ -192,6 +198,16 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({
                 <div className="space-y-2">
                   <p className="text-xs font-bold text-blue-900 uppercase">Office Hours</p>
                   <p className="text-sm font-semibold text-slate-800">{SCHOOL_INFO.workingHours}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs font-bold text-blue-900 uppercase">Admissions Email</p>
+                  <a
+                    href={`mailto:${SCHOOL_INFO.infoEmail}`}
+                    className="text-sm font-semibold text-blue-900 hover:underline break-all block"
+                  >
+                    {SCHOOL_INFO.infoEmail}
+                  </a>
                 </div>
               </div>
 

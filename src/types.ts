@@ -38,6 +38,8 @@ export interface EventItem {
   location: string;
   category: string;
   description: string;
+  photos?: string[];
+  videoUrl?: string;
 }
 
 export interface CampusFacility {
@@ -154,3 +156,47 @@ export interface EducatorArticle {
   featured?: boolean;
   createdAt: string;
 }
+
+export interface QuickStat {
+  label: string;
+  value: string;
+  subtext: string;
+}
+
+export interface SchoolInfo {
+  name: string;
+  shortName: string;
+  motto: string;
+  tagline: string;
+  logoUrl: string;
+  established: string;
+  location: string;
+  fullAddress: string;
+  phone: string;
+  secondaryPhone: string;
+  email: string;
+  infoEmail: string;
+  website: string;
+  workingHours: string;
+  accreditations: string[];
+  quickStats: QuickStat[];
+}
+
+export interface HeadOfSchoolInfo {
+  name: string;
+  title: string;
+  degree: string;
+  image: string;
+  fallbackImage: string;
+  quote: string;
+  message: string;
+}
+
+export interface SiteContent {
+  schoolInfo: SchoolInfo;
+  headOfSchool: HeadOfSchoolInfo;
+  academicDivisions: AcademicDivision[];
+  educationalPillars: EducationalPillar[];
+  campusFacilities: CampusFacility[];
+}
+

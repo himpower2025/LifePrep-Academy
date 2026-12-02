@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Quote, Award, CheckCircle, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
-import { HEAD_OF_SCHOOL_MESSAGE, SCHOOL_INFO } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 
 interface HeadOfSchoolMessageProps {
   onOpenTour: () => void;
@@ -11,7 +11,13 @@ export const HeadOfSchoolMessage: React.FC<HeadOfSchoolMessageProps> = ({
   onOpenTour,
   onOpenAdmissions,
 }) => {
+  const { headOfSchool: HEAD_OF_SCHOOL_MESSAGE, schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [expanded, setExpanded] = useState(false);
+
+  const paragraphs = HEAD_OF_SCHOOL_MESSAGE.message
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
     <section id="about" className="py-16 sm:py-24 bg-white text-slate-900 font-sans">
@@ -19,10 +25,10 @@ export const HeadOfSchoolMessage: React.FC<HeadOfSchoolMessageProps> = ({
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
           <span className="text-xs font-bold text-blue-900 tracking-widest uppercase bg-blue-50 px-3.5 py-1 rounded-full border border-blue-200">
-            Welcome to Life Preparatory Academy
+            Welcome to {SCHOOL_INFO.name}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold font-serif text-slate-900 tracking-tight">
-            Preparing Pupils for Life
+            {SCHOOL_INFO.motto}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             Located in Lalitpur-13, Life Preparatory Academy provides progressive, value-based education from Early Childhood Development through Grade 10.
@@ -95,34 +101,30 @@ export const HeadOfSchoolMessage: React.FC<HeadOfSchoolMessageProps> = ({
 
             {/* Main Message Text */}
             <div className="prose prose-slate max-w-none text-slate-700 space-y-4 text-sm sm:text-base leading-relaxed">
-              <p>
-                Welcome to Life Preparatory Academy (LifePrep Academy) in Lalitpur-13. Founded with a vision to transform education in Nepal, our mission is captured in our school motto: "Preparing Pupils for Life."
-              </p>
-              <p>
-                Our educational philosophy is rooted in progressivism and constructivism. We view learning as an active, engaging journey where children experiment, question, and discover. Teachers serve as caring facilitators who guide students through project-based inquiry, story-based pedagogy, skill-based training, and moral character building.
-              </p>
+              {paragraphs.slice(0, 2).map((para, idx) => (
+                <p key={idx}>{para}</p>
+              ))}
 
-              {expanded && (
+              {expanded && paragraphs.length > 2 && (
                 <div className="space-y-4 pt-2 border-t border-slate-200 animate-in fade-in duration-300">
-                  <p>
-                    From Early Childhood Development (Nursery, LKG, UKG) through Primary (Grades 1–5) and Secondary Education (Grades 6–10), we cultivate academic rigor, technological literacy, and essential life skills. Every lesson is designed to help children apply knowledge meaningfully to real-world situations.
-                  </p>
-                  <p>
-                    We warmly invite you to visit our campus in Lalitpur, meet our dedicated educators, and discover how LifePrep Academy nurtures confident, empathetic, and future-ready learners.
-                  </p>
+                  {paragraphs.slice(2).map((para, idx) => (
+                    <p key={idx}>{para}</p>
+                  ))}
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                onClick={() => setExpanded(!expanded)}
-                className="text-xs font-bold text-blue-800 hover:text-blue-950 flex items-center space-x-1.5 py-1"
-              >
-                <span>{expanded ? 'Show Less' : 'Read Full Educational Philosophy'}</span>
-                {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </button>
-            </div>
+            {paragraphs.length > 2 && (
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  onClick={() => setExpanded(!expanded)}
+                  className="text-xs font-bold text-blue-800 hover:text-blue-950 flex items-center space-x-1.5 py-1"
+                >
+                  <span>{expanded ? 'Show Less' : 'Read Full Educational Philosophy'}</span>
+                  {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="pt-4 flex flex-wrap items-center gap-3 border-t border-slate-200">

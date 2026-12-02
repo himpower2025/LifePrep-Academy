@@ -10,7 +10,7 @@ import {
   Keyboard,
   X
 } from 'lucide-react';
-import { SCHOOL_INFO } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 
 interface FooterProps {
   onOpenAdmissions: () => void;
@@ -23,6 +23,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigatePage,
   onOpenTyping,
 }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);

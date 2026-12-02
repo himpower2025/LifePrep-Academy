@@ -24,8 +24,8 @@ export const SCHOOL_INFO = {
   fullAddress: "Lalitpur-13, Kathmandu Valley, Nepal",
   phone: "+977 1-5185076",
   secondaryPhone: "+977 9876543210",
-  email: "lifeprep@gmail.com",
-  infoEmail: "lifeprep@gmail.com",
+  email: "lifeprepacademy2022@gmail.com",
+  infoEmail: "lifeprepacademy2022@gmail.com",
   website: "https://lpa.edu.np",
   workingHours: "Monday – Friday: 8:30 AM – 4:00 PM NST",
   accreditations: [

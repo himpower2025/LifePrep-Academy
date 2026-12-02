@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CAMPUS_FACILITIES } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 import { CampusFacility } from '../types';
 import { Cpu, Mountain, BookOpen, Music, Trophy, Eye, ArrowRight } from 'lucide-react';
 
@@ -12,6 +12,7 @@ export const CampusFacilities: React.FC<CampusFacilitiesProps> = ({
   onSelectFacility,
   onOpenTour,
 }) => {
+  const { campusFacilities: CAMPUS_FACILITIES } = useSiteContent();
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const categories = ['All', 'STEM', 'Outdoors', 'Academics', 'Arts', 'Athletics'];

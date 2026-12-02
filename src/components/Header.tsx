@@ -20,7 +20,7 @@ import {
   PenTool,
   Keyboard
 } from 'lucide-react';
-import { SCHOOL_INFO } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 
 interface HeaderProps {
   currentPage: string;
@@ -39,6 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSearch,
   onOpenTyping,
 }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -166,10 +167,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div className="min-w-0">
               <span className="text-lg sm:text-xl font-bold tracking-tight text-blue-950 font-serif block truncate">
-                Life-Prep Academy
+                {SCHOOL_INFO.shortName}
               </span>
               <p className="text-[11px] text-blue-900/70 font-medium hidden sm:block tracking-wide truncate">
-                Progressive Education in Lalitpur
+                {SCHOOL_INFO.tagline}
               </p>
             </div>
           </div>

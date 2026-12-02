@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Calculator
 } from 'lucide-react';
-import { SCHOOL_INFO } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 import heroCampusImg from '../assets/images/lpa_hero_campus_1786005368430.jpg';
 
 interface HeroProps {
@@ -25,6 +25,8 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenTour,
   onNavigate,
 }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
+
   return (
     <section id="hero" className="relative w-full bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-950 text-white overflow-hidden">
       {/* Background Image with Vibrant Royal Blue Gradient Overlay */}
@@ -51,15 +53,12 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* Main Display Headline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif leading-tight tracking-tight text-white">
-            "Preparing Pupils <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-300 to-amber-400">
-              for Life."
-            </span>
+            "{SCHOOL_INFO.motto}."
           </h1>
 
           {/* Subheading */}
           <p className="text-base sm:text-lg text-blue-50 font-sans leading-relaxed max-w-2xl font-medium">
-            Life Preparatory Academy in Lalitpur provides a progressive, value-based education from Early Childhood Development (Nursery, LKG, UKG) through Grade 10, empowering students to become active problem solvers and compassionate leaders.
+            {SCHOOL_INFO.name} in {SCHOOL_INFO.location} provides a progressive, value-based education from Early Childhood Development (Nursery, LKG, UKG) through Grade 10, empowering students to become active problem solvers and compassionate leaders.
           </p>
 
           {/* Core Feature Badges */}

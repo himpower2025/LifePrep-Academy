@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { X, Calendar, MapPin, CheckCircle2, Video } from 'lucide-react';
+import { X, Calendar, MapPin, CheckCircle2, Video, Mail } from 'lucide-react';
 import { TourBookingData } from '../../types';
+import { useSiteContent } from '../../data/adminStore';
 
 interface TourModalProps {
   isOpen: boolean;
@@ -8,7 +9,9 @@ interface TourModalProps {
 }
 
 export const TourModal: React.FC<TourModalProps> = ({ isOpen, onClose }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [tourData, setTourData] = useState<TourBookingData>({
     parentName: '',
     email: '',
@@ -32,9 +35,39 @@ export const TourModal: React.FC<TourModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const recipientEmail = SCHOOL_INFO.infoEmail;
+
+  const mailtoSubject = encodeURIComponent(
+    `[Life-Prep Campus Visit Inquiry] ${tourData.parentName} - ${tourData.preferredDate}`
+  );
+  const mailtoBody = encodeURIComponent(
+    `Life-Prep Academy Campus Visit Request\n\n` +
+    `Parent/Visitor Name: ${tourData.parentName}\n` +
+    `Email: ${tourData.email}\n` +
+    `Phone: ${tourData.phone}\n` +
+    `Visit Type: ${tourData.tourType}\n` +
+    `Grade Level of Interest: ${tourData.gradeOfInterest}\n` +
+    `Preferred Date: ${tourData.preferredDate}\n` +
+    `Time Slot: ${tourData.preferredTimeSlot}\n\n` +
+    `Submitted via Life-Prep Academy Website`
+  );
+  const mailtoUrl = `mailto:${recipientEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'tour', data: tourData })
+      });
+    } catch {
+      // Non-fatal fallback
+    } finally {
+      setIsSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   const handleReset = () => {
@@ -99,6 +132,10 @@ export const TourModal: React.FC<TourModalProps> = ({ isOpen, onClose }) => {
 
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-sm space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5">
+                  <span className="text-slate-500">Directed To</span>
+                  <span className="font-bold text-blue-900 break-all">{recipientEmail}</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5">
                   <span className="text-slate-500">Tour Type</span>
                   <span className="font-bold text-slate-900">{tourData.tourType}</span>
                 </div>
@@ -112,13 +149,24 @@ export const TourModal: React.FC<TourModalProps> = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleReset}
-                className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-slate-900 text-amber-400 font-bold text-sm rounded-xl"
-              >
-                Close Window
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a
+                  href={mailtoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm rounded-xl shadow transition-colors flex items-center justify-center space-x-2"
+                >
+                  <Mail className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span>Send via Email App</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-slate-900 text-amber-400 font-bold text-sm rounded-xl"
+                >
+                  Close Window
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 text-sm">
@@ -228,20 +276,26 @@ export const TourModal: React.FC<TourModalProps> = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              <div className="pt-4 flex flex-col-reverse sm:flex-row justify-end gap-2.5 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-semibold text-sm"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm rounded-xl shadow-md"
-                >
-                  Confirm Tour Date
-                </button>
+              <div className="pt-4 flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 border-t border-slate-200">
+                <p className="text-xs text-slate-500 text-center sm:text-left break-all">
+                  Recipient: <strong className="text-slate-700">{recipientEmail}</strong>
+                </p>
+                <div className="flex flex-col-reverse sm:flex-row gap-2.5 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-semibold text-sm"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 font-bold text-sm rounded-xl shadow-md"
+                  >
+                    {isSubmitting ? 'Confirming...' : 'Confirm Tour Date'}
+                  </button>
+                </div>
               </div>
             </form>
           )}

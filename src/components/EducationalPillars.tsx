@@ -9,7 +9,7 @@ import {
   Sparkles,
   ArrowRight
 } from 'lucide-react';
-import { EDUCATIONAL_PILLARS } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 import outdoorLeadImg from '../assets/images/lpa_outdoor_leadership_1786005391315.jpg';
 
 interface EducationalPillarsProps {
@@ -21,6 +21,7 @@ export const EducationalPillars: React.FC<EducationalPillarsProps> = ({
   onOpenTour,
   onOpenAdmissions,
 }) => {
+  const { educationalPillars: EDUCATIONAL_PILLARS } = useSiteContent();
   const getPillarIcon = (iconName: string) => {
     switch (iconName) {
       case 'Award':

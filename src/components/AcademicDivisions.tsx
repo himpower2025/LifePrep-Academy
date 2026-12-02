@@ -10,7 +10,7 @@ import {
   Calculator,
   ChevronRight
 } from 'lucide-react';
-import { ACADEMIC_DIVISIONS } from '../data/schoolData';
+import { useSiteContent } from '../data/adminStore';
 import { AcademicStage } from '../types';
 
 interface AcademicDivisionsProps {
@@ -20,6 +20,7 @@ interface AcademicDivisionsProps {
 export const AcademicDivisions: React.FC<AcademicDivisionsProps> = ({
   onOpenAdmissions,
 }) => {
+  const { academicDivisions: ACADEMIC_DIVISIONS } = useSiteContent();
   const [selectedStage, setSelectedStage] = useState<AcademicStage>('secondary');
 
   const activeDivision = ACADEMIC_DIVISIONS.find((d) => d.id === selectedStage) || ACADEMIC_DIVISIONS[0];

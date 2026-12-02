@@ -10,10 +10,13 @@ import {
   Clock,
   BookOpen,
   Keyboard,
-  ExternalLink
+  ExternalLink,
+  Images,
+  Video
 } from 'lucide-react';
-import { CAMPUS_FACILITIES, LATEST_NEWS, UPCOMING_EVENTS } from '../data/schoolData';
-import { CampusFacility, NewsArticle } from '../types';
+import { CampusFacility, EventItem, NewsArticle } from '../types';
+import { getStoredEvents, getStoredNews, syncEventsFromServer, useSiteContent } from '../data/adminStore';
+import { EventDetailModal } from '../components/modals/EventDetailModal';
 
 interface CampusLifePageProps {
   initialSubTab?: string;
@@ -30,18 +33,35 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
   onOpenAdmissions,
   onOpenTyping,
 }) => {
+  const { campusFacilities: CAMPUS_FACILITIES } = useSiteContent();
   const [activeTab, setActiveTab] = useState<string>(initialSubTab);
+  const [events, setEvents] = useState<EventItem[]>(() => getStoredEvents());
+  const [newsList, setNewsList] = useState<NewsArticle[]>(() => getStoredNews());
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
 
   useEffect(() => {
     if (initialSubTab) {
       setActiveTab(initialSubTab);
     }
   }, [initialSubTab]);
+
+  useEffect(() => {
+    syncEventsFromServer().then(setEvents);
+    const onEventsUpdated = () => setEvents(getStoredEvents());
+    const onNewsUpdated = () => setNewsList(getStoredNews());
+    window.addEventListener('events_updated', onEventsUpdated);
+    window.addEventListener('news_updated', onNewsUpdated);
+    return () => {
+      window.removeEventListener('events_updated', onEventsUpdated);
+      window.removeEventListener('news_updated', onNewsUpdated);
+    };
+  }, []);
+
   const [selectedNewsCategory, setSelectedNewsCategory] = useState<string>('All');
 
   const filteredNews = selectedNewsCategory === 'All'
-    ? LATEST_NEWS
-    : LATEST_NEWS.filter((n) => n.category === selectedNewsCategory);
+    ? newsList
+    : newsList.filter((n) => n.category === selectedNewsCategory);
 
   return (
     <div className="space-y-12 pb-16">
@@ -238,31 +258,86 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                 Upcoming Open House & Events
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {UPCOMING_EVENTS.map((evt) => (
-                  <div key={evt.id} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="bg-blue-900 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-                          {evt.category}
-                        </span>
-                        <span className="text-xs text-slate-500 font-semibold">{evt.date}</span>
+                {events.map((evt) => {
+                  const photoCount = evt.photos?.length || 0;
+                  const hasMedia = photoCount > 0 || Boolean(evt.videoUrl);
+                  return (
+                    <div key={evt.id} className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="bg-blue-900 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+                              {evt.category}
+                            </span>
+                            {photoCount > 0 && (
+                              <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-amber-200">
+                                <Images className="w-3 h-3" />
+                                <span>{photoCount} {photoCount === 1 ? 'Photo' : 'Photos'}</span>
+                              </span>
+                            )}
+                            {evt.videoUrl && (
+                              <span className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-slate-200">
+                                <Video className="w-3 h-3" />
+                                <span>Video</span>
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-xs text-slate-500 font-semibold">{evt.date}</span>
+                        </div>
+                        <h3 className="text-lg font-bold font-serif text-slate-900">{evt.title}</h3>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{evt.description}</p>
+                        <div className="text-xs text-slate-500 space-y-1 pt-1">
+                          <p>📍 {evt.location}</p>
+                          <p>⏰ {evt.time}</p>
+                        </div>
+
+                        {photoCount > 0 && (
+                          <div className="grid grid-cols-5 gap-2 pt-2">
+                            {evt.photos!.slice(0, 5).map((url, idx) => (
+                              <button
+                                key={`${url}-${idx}`}
+                                type="button"
+                                onClick={() => setSelectedEvent(evt)}
+                                className="aspect-square rounded-lg overflow-hidden bg-slate-100 border border-slate-200 hover:opacity-90 transition-opacity relative"
+                              >
+                                <img
+                                  src={url}
+                                  alt={`${evt.title} photo ${idx + 1}`}
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                                {idx === 4 && photoCount > 5 && (
+                                  <span className="absolute inset-0 bg-slate-950/60 text-white text-xs font-bold flex items-center justify-center">
+                                    +{photoCount - 5}
+                                  </span>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <h3 className="text-lg font-bold font-serif text-slate-900">{evt.title}</h3>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{evt.description}</p>
-                      <div className="text-xs text-slate-500 space-y-1 pt-1">
-                        <p>📍 {evt.location}</p>
-                        <p>⏰ {evt.time}</p>
+
+                      <div className="flex flex-col sm:flex-row gap-2.5">
+                        {hasMedia && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedEvent(evt)}
+                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm rounded-xl transition-colors whitespace-nowrap"
+                          >
+                            Photos & Video
+                          </button>
+                        )}
+                        <button
+                          onClick={onOpenTour}
+                          className="flex-1 min-h-[44px] py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm rounded-xl border border-blue-200 transition-colors"
+                        >
+                          RSVP / Attend Event
+                        </button>
                       </div>
                     </div>
-
-                    <button
-                      onClick={onOpenTour}
-                      className="w-full min-h-[44px] py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm rounded-xl border border-blue-200 transition-colors"
-                    >
-                      RSVP / Attend Event
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -272,7 +347,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
                 School News & Announcements
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {LATEST_NEWS.map((news) => (
+                {filteredNews.map((news) => (
                   <div key={news.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
                     <div className="relative h-48">
                       <img src={news.image} alt={news.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -299,6 +374,12 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({
           </div>
         )}
       </div>
+
+      <EventDetailModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+        onOpenTour={onOpenTour}
+      />
     </div>
   );
 };

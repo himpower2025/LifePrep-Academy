@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, GraduationCap, Send, Mail } from 'lucide-react';
 import { AdmissionsFormData } from '../../types';
+import { useSiteContent } from '../../data/adminStore';
 
 interface AdmissionsModalProps {
   isOpen: boolean;
@@ -8,7 +9,10 @@ interface AdmissionsModalProps {
 }
 
 export const AdmissionsModal: React.FC<AdmissionsModalProps> = ({ isOpen, onClose }) => {
+  const { schoolInfo: SCHOOL_INFO } = useSiteContent();
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [referenceNumber, setReferenceNumber] = useState('LPA-2026-1024');
   const [formData, setFormData] = useState<AdmissionsFormData>({
     studentFirstName: '',
     studentLastName: '',
@@ -34,9 +38,14 @@ export const AdmissionsModal: React.FC<AdmissionsModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  const mailtoSubject = encodeURIComponent(`[Life-Prep Admissions Inquiry] ${formData.studentFirstName} ${formData.studentLastName} - ${formData.applyingGrade}`);
+  const recipientEmail = SCHOOL_INFO.infoEmail;
+
+  const mailtoSubject = encodeURIComponent(
+    `[Life-Prep Admissions Inquiry] ${formData.studentFirstName} ${formData.studentLastName} - ${formData.applyingGrade}`
+  );
   const mailtoBody = encodeURIComponent(
-    `Life-Prep Academy Admissions Application Form\n\n` +
+    `Life-Prep Academy Admissions Application Form\n` +
+    `Reference: ${referenceNumber}\n\n` +
     `Student Name: ${formData.studentFirstName} ${formData.studentLastName}\n` +
     `Date of Birth: ${formData.dateOfBirth}\n` +
     `Grade Applying For: ${formData.applyingGrade}\n\n` +
@@ -47,11 +56,29 @@ export const AdmissionsModal: React.FC<AdmissionsModalProps> = ({ isOpen, onClos
     `Comments / Questions:\n${formData.message || 'None'}\n\n` +
     `Submitted via Life-Prep Academy Online Admissions Portal`
   );
-  const mailtoUrl = `mailto:lifeprep@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+  const mailtoUrl = `mailto:${recipientEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'admissions', data: formData })
+      });
+      if (res.ok) {
+        const result = await res.json();
+        if (result?.referenceNumber) {
+          setReferenceNumber(result.referenceNumber);
+        }
+      }
+    } catch {
+      setReferenceNumber(`LPA-2026-${Math.floor(1000 + Math.random() * 9000)}`);
+    } finally {
+      setIsSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   const handleReset = () => {
@@ -111,14 +138,17 @@ export const AdmissionsModal: React.FC<AdmissionsModalProps> = ({ isOpen, onClos
                 </h4>
                 <p className="text-sm text-slate-600 max-w-md mx-auto">
                   Thank you for applying to Life-Prep Academy. Reference Number:{' '}
-                  <strong className="text-slate-900">LPA-2026-{Math.floor(1000 + Math.random() * 9000)}</strong>
+                  <strong className="text-slate-900">{referenceNumber}</strong>
                 </p>
               </div>
 
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left text-sm space-y-2 max-w-md mx-auto">
                 <p className="font-bold text-slate-900">Next Steps:</p>
                 <ul className="list-disc list-inside space-y-1.5 text-slate-600 text-xs sm:text-sm">
-                  <li>Your inquiry is directed to <strong className="text-blue-900">lifeprep@gmail.com</strong>.</li>
+                  <li>
+                    Your inquiry is directed to{' '}
+                    <strong className="text-blue-900 break-all">{recipientEmail}</strong>.
+                  </li>
                   <li>Confirmation will be sent to <strong className="break-all">{formData.parentEmail}</strong> within 24 hours.</li>
                   <li>Our admissions team will call <strong>{formData.parentPhone}</strong> to schedule a campus visit.</li>
                 </ul>
@@ -264,21 +294,27 @@ export const AdmissionsModal: React.FC<AdmissionsModalProps> = ({ isOpen, onClos
                 />
               </div>
 
-              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5 border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl shadow-md transition-colors flex items-center justify-center space-x-2"
-                >
-                  <Send className="w-4 h-4 shrink-0" />
-                  <span>Submit Inquiry</span>
-                </button>
+              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 border-t border-slate-200">
+                <p className="text-xs text-slate-500 text-center sm:text-left break-all">
+                  Recipient: <strong className="text-slate-700">{recipientEmail}</strong>
+                </p>
+                <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-slate-950 font-bold rounded-xl shadow-md transition-colors flex items-center justify-center space-x-2"
+                  >
+                    <Send className="w-4 h-4 shrink-0" />
+                    <span>{isSubmitting ? 'Submitting...' : 'Submit Inquiry'}</span>
+                  </button>
+                </div>
               </div>
             </form>
           )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 
@@ -18,8 +18,18 @@ import { TypingPracticeModal } from './components/modals/TypingPracticeModal';
 import { PopupsDisplay } from './components/PopupsDisplay';
 
 import { CampusFacility } from './types';
+import {
+  syncSiteContentFromServer,
+  syncEventsFromServer,
+  syncUpdatesFromServer
+} from './data/adminStore';
 
 export default function App() {
+  useEffect(() => {
+    syncSiteContentFromServer();
+    syncEventsFromServer();
+    syncUpdatesFromServer();
+  }, []);
   const [currentPage, setCurrentPage] = useState<string>('home');
   const [subTab, setSubTab] = useState<string | undefined>(undefined);
 

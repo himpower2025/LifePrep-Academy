@@ -12,8 +12,7 @@ import {
   Keyboard,
   ExternalLink
 } from 'lucide-react';
-import { ACADEMIC_DIVISIONS, SCHOOL_INFO } from '../data/schoolData';
-import { AcademicStage } from '../types';
+import { useSiteContent } from '../data/adminStore';
 
 interface AcademicsPageProps {
   initialSubTab?: string;
@@ -28,6 +27,7 @@ export const AcademicsPage: React.FC<AcademicsPageProps> = ({
   onOpenTour,
   onOpenTyping,
 }) => {
+  const { academicDivisions: ACADEMIC_DIVISIONS } = useSiteContent();
   const [activeStage, setActiveStage] = useState<string>(
     initialSubTab === 'overview' ? 'pre-primary' : initialSubTab
   );

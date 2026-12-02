@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
   ShieldCheck,
@@ -15,18 +15,13 @@ import {
   Building2,
   GraduationCap,
   Keyboard,
-  ExternalLink
+  ExternalLink,
+  Images,
+  Video
 } from 'lucide-react';
-import {
-  SCHOOL_INFO,
-  HEAD_OF_SCHOOL_MESSAGE,
-  ACADEMIC_DIVISIONS,
-  EDUCATIONAL_PILLARS,
-  CAMPUS_FACILITIES,
-  LATEST_NEWS,
-  UPCOMING_EVENTS
-} from '../data/schoolData';
-import { CampusFacility } from '../types';
+import { CampusFacility, EventItem, NewsArticle } from '../types';
+import { getStoredEvents, getStoredNews, syncEventsFromServer, useSiteContent } from '../data/adminStore';
+import { EventDetailModal } from '../components/modals/EventDetailModal';
 
 interface HomePageProps {
   onOpenAdmissions: () => void;
@@ -43,6 +38,31 @@ export const HomePage: React.FC<HomePageProps> = ({
   onSelectFacility,
   onOpenTyping,
 }) => {
+  const {
+    schoolInfo: SCHOOL_INFO,
+    headOfSchool: HEAD_OF_SCHOOL_MESSAGE,
+    academicDivisions: ACADEMIC_DIVISIONS,
+    educationalPillars: EDUCATIONAL_PILLARS,
+    campusFacilities: CAMPUS_FACILITIES
+  } = useSiteContent();
+  const [events, setEvents] = useState<EventItem[]>(() => getStoredEvents());
+  const [newsList, setNewsList] = useState<NewsArticle[]>(() => getStoredNews());
+  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+
+  useEffect(() => {
+    syncEventsFromServer().then(setEvents);
+    const onEventsUpdated = () => setEvents(getStoredEvents());
+    const onNewsUpdated = () => setNewsList(getStoredNews());
+    window.addEventListener('events_updated', onEventsUpdated);
+    window.addEventListener('news_updated', onNewsUpdated);
+    return () => {
+      window.removeEventListener('events_updated', onEventsUpdated);
+      window.removeEventListener('news_updated', onNewsUpdated);
+    };
+  }, []);
+
+  const featuredEvent = events[0];
+
   return (
     <div className="space-y-12 sm:space-y-20 lg:space-y-24 pb-12">
       {/* Hero Banner Section */}
@@ -215,10 +235,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               Principal's Welcome
             </span>
             <h2 className="text-xl sm:text-3xl font-bold font-serif text-slate-900 leading-snug">
-              "Education is about empowering every child to become an active problem solver."
+              "{HEAD_OF_SCHOOL_MESSAGE.quote}"
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed line-clamp-4">
-              Welcome to Life Preparatory Academy in Lalitpur. Founded in 2022, our school's motto is "Preparing Pupils for Life." We view learning as an active, constructivist journey where teachers act as caring facilitators.
+              {HEAD_OF_SCHOOL_MESSAGE.message}
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row gap-3">
@@ -435,7 +455,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="space-y-4">
-              {LATEST_NEWS.slice(0, 2).map((news) => (
+              {newsList.slice(0, 2).map((news) => (
                 <div
                   key={news.id}
                   onClick={() => onNavigatePage('campus-life', 'news')}
@@ -458,32 +478,69 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Upcoming Event Feature */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-blue-950 to-blue-900 text-white p-5 sm:p-6 rounded-2xl space-y-5 flex flex-col justify-between shadow-lg border border-blue-800">
-            <div className="space-y-3">
-              <span className="inline-block text-xs font-bold text-amber-300 uppercase tracking-widest bg-blue-900/80 px-3 py-1 rounded-full border border-blue-700">
-                Featured Event
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold font-serif text-white">
-                {UPCOMING_EVENTS[0].title}
-              </h3>
-              <div className="text-xs sm:text-sm space-y-1 text-blue-100 font-medium">
-                <p>📅 <strong className="text-amber-300 font-bold">{UPCOMING_EVENTS[0].date}</strong> ({UPCOMING_EVENTS[0].time})</p>
-                <p>📍 <span className="text-white font-medium">{UPCOMING_EVENTS[0].location}</span></p>
+          {featuredEvent && (
+            <div className="lg:col-span-5 bg-gradient-to-br from-blue-950 to-blue-900 text-white p-5 sm:p-6 rounded-2xl space-y-5 flex flex-col justify-between shadow-lg border border-blue-800">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-block text-xs font-bold text-amber-300 uppercase tracking-widest bg-blue-900/80 px-3 py-1 rounded-full border border-blue-700">
+                    Featured Event
+                  </span>
+                  {((featuredEvent.photos && featuredEvent.photos.length > 0) || featuredEvent.videoUrl) && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedEvent(featuredEvent)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 hover:text-amber-200"
+                    >
+                      {featuredEvent.photos && featuredEvent.photos.length > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Images className="w-3.5 h-3.5" />
+                          <span>{featuredEvent.photos.length}</span>
+                        </span>
+                      )}
+                      {featuredEvent.videoUrl && <Video className="w-3.5 h-3.5" />}
+                      <span className="underline">View Media</span>
+                    </button>
+                  )}
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold font-serif text-white">
+                  {featuredEvent.title}
+                </h3>
+                <div className="text-xs sm:text-sm space-y-1 text-blue-100 font-medium">
+                  <p>📅 <strong className="text-amber-300 font-bold">{featuredEvent.date}</strong> ({featuredEvent.time})</p>
+                  <p>📍 <span className="text-white font-medium">{featuredEvent.location}</span></p>
+                </div>
+                <p className="text-xs sm:text-sm text-blue-50 leading-relaxed font-normal">
+                  {featuredEvent.description}
+                </p>
               </div>
-              <p className="text-xs sm:text-sm text-blue-50 leading-relaxed font-normal">
-                {UPCOMING_EVENTS[0].description}
-              </p>
-            </div>
 
-            <button
-              onClick={onOpenTour}
-              className="w-full min-h-[44px] py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors text-center"
-            >
-              RSVP / Schedule Open House Visit
-            </button>
-          </div>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                {((featuredEvent.photos && featuredEvent.photos.length > 0) || featuredEvent.videoUrl) && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedEvent(featuredEvent)}
+                    className="w-full sm:w-auto min-h-[44px] px-4 py-3 bg-blue-900/80 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm rounded-xl border border-blue-700 transition-colors text-center"
+                  >
+                    Photos & Video
+                  </button>
+                )}
+                <button
+                  onClick={onOpenTour}
+                  className="flex-1 min-h-[44px] py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm rounded-xl shadow transition-colors text-center"
+                >
+                  RSVP / Schedule Open House Visit
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
+
+      <EventDetailModal
+        event={selectedEvent}
+        onClose={() => setSelectedEvent(null)}
+        onOpenTour={onOpenTour}
+      />
     </div>
   );
 };
